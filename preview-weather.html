@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>화면 검증용 임시 미리보기</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #e9edf3;
+        font: 12px/1.4 -apple-system, sans-serif;
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        margin-bottom: 6px;
+        color: #47536a;
+        font-weight: 700;
+      }
+      iframe {
+        border: 0;
+        background: #fff;
+        box-shadow: 0 6px 20px -10px rgba(11, 20, 36, 0.5);
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <figure>
+      <figcaption>390 × 844</figcaption>
+      <iframe id="m390" src="./index.html#check" width="390" height="844"></iframe>
+    </figure>
+    <figure>
+      <figcaption>360 × 780</figcaption>
+      <iframe id="m360" src="./index.html#check" width="360" height="780"></iframe>
+    </figure>
+  </body>
+</html>
