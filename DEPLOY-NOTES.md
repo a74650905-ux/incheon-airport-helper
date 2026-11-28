@@ -70,3 +70,28 @@ Pages 켜기는 웹 Settings → Pages 에서 브랜치 지정(API는 App 권한
   주차 T1 10곳 잔여 2,300면 — 모두 실데이터 표시 확인.
 - 남은 제약: 철도 데이터에는 공항 두 역(1·2터미널)과 서울역·홍대입구 등 전 역 행이 오지만,
   도착 시각은 2터미널 종착 행이 있는 열차만 표시됩니다(없으면 `-`). 1터미널 도착 시각은 별도 역 조회가 필요해 넣지 않았습니다.
+
+## v3 (2026-11-28 밤) — 제휴 카드 3종 실제 링크 연결
+
+`✅ 출국 준비` 탭 하단 제휴 카드 3장의 `url` 을 세시간전(3hoursahead.com)에서 발급한 단축 링크로 채웠습니다.
+상품 페이지에서 판매·예약 가능 상태를 확인한 뒤 발급했고, 각 링크는 302 → 상품 페이지 200 으로 확인했습니다.
+(스튜디오 주소가 바뀌었습니다: `studio.3hoursahead.com` 폐쇄 → `https://3hoursahead.com/ko/studio`, 구글 로그인 AID 159357)
+
+| 카드 | 상품(제휴처) | 단축 링크 | 랜딩 상품 페이지 | 수익률·쿠키 |
+|---|---|---|---|---|
+| 🛋️ 공항 라운지 | 1인 라운지 이용권 · 국내 공항(인천/김포/김해) 35,000원(정가 60,000원) — 더라운지 | `https://3ha.in/r/974294` | `3hoursahead.theloungemembers.com/sale/product_info.html?sale_channel_product_uid=644` | 최대 6% · 24시간 |
+| 🚄 직통열차 | AREX 인천국제공항 공항철도 바우처(편도, 서울역↔T1/T2) ₩11,500 — 클룩 | `https://3ha.in/r/974313` | `klook.com/ko/activity/1163-airport-to-seoul-city-center-arex-train-incheon/` | 최대 5%(~12/31 상향) · 30일 |
+| 📶 해외 eSIM | eSIM 3GB · 전세계 130여 개국 9,900원(정가 13,300원) — 더라운지 | `https://3ha.in/r/974302` | `3hoursahead.theloungemembers.com/sale/product_info.html?sale_channel_product_uid=646` | 최대 6% · 24시간 |
+
+- 카드 설명도 실제 상품에 맞게 수정: `인천·김포·김해 공항 라운지 1인 이용권` / `서울역 ↔ 인천공항 AREX 직통열차 편도` / `전세계 130여 개국 데이터 eSIM`
+- 하단 안내문구: `제휴 링크는 준비 중입니다…` → `예약·결제 조건 및 환불 규정은 이동한 제휴사 페이지에서 확인해 주세요.`
+- 링크는 `target="_blank" rel="noopener noreferrer sponsored"` 유지(제휴 고지 문구는 카드 상단에 그대로 노출).
+
+### 남은 과제 — 프록시를 Vercel Hobby → Cloudflare Workers 로
+
+Vercel Hobby 는 **비상업 용도 전용**인데 이 사이트에는 제휴 수익 링크가 들어갔습니다. 상업적 이용이 허용되는
+Cloudflare Workers 무료 플랜으로 옮기는 작업을 준비했습니다.
+
+- Worker 코드 이식·검증 완료: `work/airport-build/proxy-cf-worker/` (라우트 4종·CORS·Cache API 캐시, 실제 API 호출 및 캐시 HIT/MISS 테스트 통과)
+- **배포는 보류**: dash.cloudflare.com 은 Google SSO 를 제공하지 않고, 이메일·비밀번호 가입 + 약관 동의 + 이메일 인증이 필요합니다.
+- 배포가 끝나면 `src/services/airportData.ts` 의 `API_BASE` 를 Worker 주소로 바꿔 재빌드·재배포하고 이 문서에 v4 로 기록합니다.
