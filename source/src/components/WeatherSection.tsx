@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { WEATHER_CITIES, fetchWeather } from '../services/airportData'
 import type { Weather } from '../services/airportData'
+import { useNow } from '../state/appData'
 import { AlertIcon, RefreshIcon } from './Icons'
 
 // 같은 도시를 다시 눌렀을 때 10분 안이면 Worker 응답을 다시 받지 않습니다(Worker 쪽 캐시 30분과 별개로 화면 왕복만 줄임).
@@ -16,6 +17,8 @@ export function WeatherSection() {
   const [load, setLoad] = useState<Load>({ data: null, state: 'loading' })
   const cache = useRef(new Map<string, { at: number; data: Weather }>())
   const requestSeq = useRef(0)
+  // Worker 응답은 30분 캐시되므로, 현지 시각은 화면에서 지금 시각으로 다시 계산합니다.
+  const nowMs = useNow(30000)
 
   const run = useCallback(async (cityCode: string, force = false) => {
     const hit = cache.current.get(cityCode)
@@ -114,7 +117,7 @@ export function WeatherSection() {
               </div>
               <WeatherGlyph group={weather.now.group} night={weather.now.night} size={52} />
               <p className="wx-meta">
-                <span>현지 {weather.localTime}</span>
+                <span>현지 {localClock(weather.city.timeZone, nowMs, weather.localTime)}</span>
                 {weather.now.windSpeed !== null && (
                   <span>
                     바람 {weather.now.windFrom ? weather.now.windFrom + ' ' : ''}
@@ -166,6 +169,21 @@ function updatedLabel(iso: string) {
     minute: '2-digit',
     hour12: false,
   }).format(new Date(time))
+}
+
+// 도시 현지 시각 — 받은 응답의 시각 대신 지금 시각을 그 도시 시간대로 표기합니다(응답은 30분 캐시됨).
+// en-GB 는 24시간제라 자정이 24:00 이 아니라 00:00 으로 나옵니다.
+function localClock(timeZone: string, at: number, fallback: string) {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date(at))
+  } catch {
+    return fallback
+  }
 }
 
 /**
