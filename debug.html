@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>debug</title>
+  </head>
+  <body>
+    <pre id="log" style="font:12px monospace;white-space:pre-wrap"></pre>
+    <div id="root"></div>
+    <script>
+      const log = (m) => {
+        document.getElementById('log').textContent += m + '\n'
+      }
+      window.addEventListener('error', (e) => log('ERROR: ' + e.message + ' @ ' + e.filename + ':' + e.lineno))
+      window.addEventListener('unhandledrejection', (e) =>
+        log('REJECTION: ' + (e.reason && (e.reason.stack || e.reason.message || e.reason))),
+      )
+      import('./assets/index-BlFjbKhG.js').catch((e) => log('IMPORT FAIL: ' + (e && (e.stack || e.message))))
+    </script>
+  </body>
+</html>
