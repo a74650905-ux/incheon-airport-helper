@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>v6 미리보기 (임시)</title>
+    <style>
+      body { margin: 0; background: #2b3038; font-family: sans-serif; display: flex; gap: 24px; padding: 16px; align-items: flex-start; }
+      figure { margin: 0; }
+      figcaption { color: #cfd6e2; font-size: 12px; margin-bottom: 6px; }
+      iframe { border: 0; background: #fff; display: block; }
+      .mobile iframe { width: 390px; height: 844px; }
+      .desktop iframe { width: 1280px; height: 800px; }
+      .col { display: flex; flex-direction: column; gap: 16px; }
+    </style>
+  </head>
+  <body>
+    <div class="col">
+      <figure class="mobile">
+        <figcaption>mobile 390×844 — 공항버스</figcaption>
+        <iframe id="m-bus" src="./?v=6a" title="mobile bus"></iframe>
+      </figure>
+    </div>
+    <div class="col">
+      <figure class="mobile">
+        <figcaption>mobile 390×844 — 출국 준비</figcaption>
+        <iframe id="m-check" src="./?v=6a#check" title="mobile check"></iframe>
+      </figure>
+    </div>
+    <figure class="desktop">
+      <figcaption>desktop 1280×800</figcaption>
+      <iframe id="d-home" src="./?v=6a" title="desktop"></iframe>
+    </figure>
+  </body>
+</html>
