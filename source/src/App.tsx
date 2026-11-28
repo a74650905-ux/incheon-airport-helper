@@ -28,7 +28,7 @@ function Shell() {
       <TopBar />
 
       <main id="main" className="wrap main">
-        <Dashboard />
+        <Dashboard compact={tab !== 'bus'} />
 
         {tab === 'bus' && <BusTab />}
         {tab === 'train' && <TrainTab />}

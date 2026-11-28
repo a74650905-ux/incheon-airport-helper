@@ -460,6 +460,54 @@ svg {
   gap: 10px;
 }
 
+/* 다른 탭 상단의 한 줄 요약 */
+.today-compact {
+  margin-bottom: 2px;
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid rgba(11, 20, 36, 0.07);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+.strip-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 9px 12px;
+  text-align: left;
+}
+.strip-cell + .strip-cell {
+  border-left: 1px solid var(--line);
+}
+.strip-cell span {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.strip-cell b {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.strip-cell b em {
+  margin-left: 2px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .bento-a,
 .bento-b,
 .bento-c {
@@ -702,6 +750,9 @@ svg {
 .panel {
   margin-top: 26px;
   animation: panel-in 280ms var(--ease);
+}
+.today-compact + .panel {
+  margin-top: 20px;
 }
 @keyframes panel-in {
   from {
@@ -1160,12 +1211,9 @@ svg {
 
 /* ── 주차장 ────────────────────────────────────────────────────────── */
 .summary {
-  margin-top: 4px;
-  padding: 16px 17px 17px;
-  border: 1px solid rgba(11, 20, 36, 0.07);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-md);
+  margin-top: 2px;
+  padding: 2px 0 15px;
+  border-bottom: 1px solid var(--line);
 }
 .summary-top {
   display: flex;
@@ -1182,8 +1230,8 @@ svg {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  margin-top: 4px;
-  font-size: 36px;
+  margin-top: 2px;
+  font-size: 34px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.045em;
@@ -1196,7 +1244,7 @@ svg {
   color: var(--text-2);
 }
 .summary-rate {
-  margin-left: auto;
+  margin-left: 4px;
   padding: 3px 9px;
   border-radius: var(--r-pill);
   background: var(--accent-soft);

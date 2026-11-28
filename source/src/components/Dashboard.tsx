@@ -16,7 +16,7 @@ const untilText = (minutes: number) => {
   return rest ? `${hours}시간 ${rest}분 후 출발` : `${hours}시간 후 출발`
 }
 
-export function Dashboard() {
+export function Dashboard({ compact }: { compact?: boolean }) {
   const { setTab, terminal, train, parking, checklist } = useApp()
   const now = useNow(30000)
 
@@ -35,6 +35,36 @@ export function Dashboard() {
 
   const today = new Date(now)
   const dateLabel = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }).format(today)
+
+  const trainLabel = train.state === 'loading' ? '--:--' : (shown?.depart ?? '--:--')
+  const parkingLabel = parking.state === 'loading' ? '—' : totalAvailable.toLocaleString()
+
+  // 다른 탭에서는 큰 카드 대신 한 줄 요약만 남깁니다(같은 숫자를 두 번 크게 보이지 않도록).
+  if (compact) {
+    return (
+      <section className="today today-compact" aria-label="오늘의 인천공항 요약">
+        <div className="strip">
+          <button type="button" className="strip-cell tap" onClick={() => setTab('train')}>
+            <span>다음 철도</span>
+            <b>{trainLabel}</b>
+          </button>
+          <button type="button" className="strip-cell tap" onClick={() => setTab('parking')}>
+            <span>{terminal} 주차</span>
+            <b>
+              {parkingLabel}
+              <em>면</em>
+            </b>
+          </button>
+          <button type="button" className="strip-cell tap" onClick={() => setTab('check')}>
+            <span>출국 준비</span>
+            <b>
+              {checklist.completed}/{checklist.items.length}
+            </b>
+          </button>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="today" aria-labelledby="today-title">
