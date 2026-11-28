@@ -7,6 +7,15 @@ import { useApp, useNow } from '../state/appData'
 import { ChevronRightIcon, ChecklistIcon, ParkingIcon, TrainIcon } from './Icons'
 import { Meter, StatusBadge } from './ui'
 
+// '252분'처럼 큰 숫자는 읽기 어려우므로 60분 이상은 시간으로 바꿔 씁니다.
+const untilText = (minutes: number) => {
+  if (minutes < 1) return '지금 출발'
+  if (minutes < 60) return `${minutes}분 후 출발`
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return rest ? `${hours}시간 ${rest}분 후 출발` : `${hours}시간 후 출발`
+}
+
 export function Dashboard() {
   const { setTab, terminal, train, parking, checklist } = useApp()
   const now = useNow(30000)
@@ -65,7 +74,7 @@ export function Dashboard() {
                 ? `오늘 운행 종료 · 첫차 ${first?.depart ?? '05:20'}`
                 : minutes <= 0
                   ? `지금 출발 · ${shown?.number ?? ''}`
-                  : `출발까지 ${minutes}분 · 도착 ${shown?.arrive ?? '-'}`}
+                  : `${untilText(minutes)} · 도착 ${shown?.arrive ?? '-'}`}
           </span>
         </button>
 
