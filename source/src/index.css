@@ -2363,8 +2363,13 @@ a.partner-card:hover {
 .wxd-range {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 5px;
   font-variant-numeric: tabular-nums;
+}
+.wxd-range i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--line-strong);
 }
 .wxd-range span {
   font-size: 12px;

@@ -1,5 +1,39 @@
 # 배포 기록 — ✈️ 인천공항 출국 도우미
 
+## v9 (2026-11-29 새벽) — 출국 준비 탭에 `인천공항 · 도착지 날씨` (MET Norway 5일 예보)
+
+인천공항과 주요 출국지 14곳의 현재 날씨·5일 예보를 `출국 준비` 탭 맨 위에 붙였습니다.
+날씨는 상업적 이용이 허용되는 **노르웨이 기상청(MET Norway) Locationforecast 2.0**을 Cloudflare Worker 프록시로 받습니다.
+
+### 1. 백엔드 — Worker `/api/weather?city={code}` (`work/airport-build/proxy-cf-worker/worker.mjs`, 재배포 완료)
+
+- 외부 API: `https://api.met.no/weatherapi/locationforecast/2.0/compact` (응답 약 89개 시점 = 9일치).
+- **MET 약관 준수** (api.met.no/doc/TermsOfService, 2026-11-05 개정판 확인)
+  - `User-Agent: incheon-airport-helper/1.0 (https://github.com/a74650905-ux/incheon-airport-helper)` — 앱 이름+연락처.
+  - 좌표는 소수 4자리(`lat.toFixed(4)`), 브라우저가 아니라 Worker 가 호출(직접 호출 금지 권고).
+  - `Expires` 전 재요청 금지 → 저장본의 `x-met-expires` 를 읽어 그 전에는 재요청하지 않고, 만료 뒤에는 `If-Modified-Since` 로 재검증(304면 저장본 재사용). 최소 대기 `1800`초.
+  - 203(형식 폐기 예고)은 받아들이되 응답에 `deprecated: true` 로 표시.
+- **허용 도시 14곳을 서버에 고정**(임의 좌표 프록시 악용 방지): icn(인천공항)·hongkong·tokyo·osaka·fukuoka·taipei·bangkok·danang·singapore·bali·paris·london·newyork·la. 없는 코드는 400 + 목록 안내. `nyc`·`new-york`·`incheon` 같은 표기도 같은 도시로 받습니다.
+- 응답 가공: 현재 기온·날씨(한국어 라벨 + MET 심볼 코드)·바람(16방위 한국어)·습도·기압, 도시 현지 시각, **5일 일별 최저/최고·대표 날씨**. 일별 대표 날씨는 **낮 시간(06~18시) 6시간 값을 먼저** 보고(밤 심볼이 대표가 되지 않게), 날짜는 도시 IANA 시간대(`Asia/Hong_Kong` 등)의 현지 날짜로 묶습니다.
+- 라이선스: 데이터 CC BY 4.0 / NLOD 2.0, 저작자 표시 `Data from MET Norway`.
+- 캐시: Cache API 에 `x-sw-cached-at`·`x-met-expires`·`x-met-last-modified` 를 함께 저장, `s-maxage=1800·stale-while-revalidate=7200`.
+- 테스트 `test/weather-test.mjs`: MISS→HIT→Expires 경과 후 REVALIDATED(304), UA·좌표 자릿수·400·CORS 통과.
+- **실호출**(2026-11-29 03:00 KST, workers.dev): icn 1차 `MISS` 861ms → 2차 `HIT` 87ms(1,394 bytes), `access-control-allow-origin: https://a74650905-ux.github.io`, 값은 인천공항 0.8° 맑음(clearsky_night)·5일 0.3/6.7 ~ 7.3/13.2.
+
+### 2. 프론트 — `출국 준비` 탭 상단 `인천공항 · 도착지 날씨` (`components/WeatherSection.tsx` 신규)
+
+- 탭 구성·순서는 그대로(공항버스·공항철도·주차장·시설 안내·출국 준비). 날씨는 **출국 준비 탭의 체크리스트 위**에 들어갑니다.
+- 도시 칩 14개(인천공항 기본) — 누르면 현재 날씨와 5일 예보가 즉시 바뀝니다. 칩은 기존 `.chip`/`.chip-row` 규칙 재사용(가로 스크롤, `aria-pressed`).
+- 현재 날씨: 큰 기온(°C) · 한국어 날씨 · 심볼 코드(작은 모노 표기) · 선 아이콘(맑음/구름 조금/흐림/안개/비/진눈깨비/눈/천둥 8종, 밤은 달). 아래 줄에 현지 시각·바람·습도.
+- 5일 예보: 요일(오늘·내일·요일) · 아이콘 · 날씨 · `최저 / 최고` 한 줄. 720px 이상은 카드+목록 2단, 모바일은 세로 배치.
+- 같은 도시를 다시 누르면 10분간은 다시 요청하지 않고 보관한 값을 씁니다. 실패하면 **예시 값으로 채우지 않고** 안내 + `다시 시도`만 표시합니다.
+- 출처: 날씨 영역과 푸터에 `Data from MET Norway (CC BY 4.0)` + 라이선스 링크. 예보 갱신 시각(KST)과 “오늘 최저·최고는 지금 이후 예보 기준”을 함께 적었습니다.
+- meta description 에 도착지 날씨를 추가.
+
+### 3. 커밋
+
+- `56a68c2` feat: 출국 준비 탭에 인천공항·도착지 날씨 추가 (MET Norway 5일 예보)
+
 ## v8 (2026-11-29 새벽) — 5번째 탭 `시설 안내` (여객터미널 시설정보 1,003곳 검색)
 
 승희 님 승인으로 공공데이터포털 `인천국제공항공사_여객터미널 시설정보 현황`(data.go.kr 15095064)을 붙였습니다.

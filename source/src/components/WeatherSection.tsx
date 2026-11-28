@@ -133,8 +133,9 @@ export function WeatherSection() {
                     <WeatherGlyph group={day.group} night={day.night} size={20} />
                   </span>
                   <span className="wxd-cond">{day.condition}</span>
-                  <span className="wxd-range">
+                  <span className="wxd-range" aria-label={`최저 ${Math.round(day.min)}도 최고 ${Math.round(day.max)}도`}>
                     <span>{Math.round(day.min)}°</span>
+                    <i aria-hidden="true">/</i>
                     <b>{Math.round(day.max)}°</b>
                   </span>
                 </li>
