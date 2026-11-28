@@ -32,9 +32,10 @@ const STEP = 100
 
 const STATUS_TEXT: Record<DataState, string> = {
   loading: '불러오는 중',
-  live: '실시간 공공데이터',
+  // 원본 갱신 주기가 월 1회라 '실시간'이라고 쓰지 않습니다.
+  live: '공공데이터 연동',
   sample: '예시 데이터',
-  error: '실시간 연동 실패',
+  error: '연동 실패',
 }
 
 // 띄어쓰기·가운데점 차이를 무시하고 찾습니다('스낵/카페/디저트 ' 끝 공백, '안내・편의시설' 등).
@@ -43,8 +44,8 @@ const normalize = (value: string) => value.toLowerCase().replace(/[\s\u00a0\u30f
 const haystack = (item: Facility) =>
   normalize([item.name, item.item, item.lcat, item.mcat, item.scat, item.loc].join(' '))
 
-// 전화번호가 둘 이상이면(예: '080-805-9628, 1300') 첫 번호로 겁니다.
-const telHref = (tel: string) => tel.split(',')[0].replace(/[^0-9+]/g, '')
+// 전화번호가 둘 이상이거나 범위로 적힌 경우(예: '080-805-9628, 1300', '032-741-0015~6') 첫 번호로 겁니다.
+const telHref = (tel: string) => tel.split(',')[0].split('~')[0].replace(/[^0-9+]/g, '')
 
 export function FacilityTab() {
   const { facility, terminal } = useApp()

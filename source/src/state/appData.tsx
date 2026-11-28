@@ -312,7 +312,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const rate = items.length ? Math.round((completed / items.length) * 100) : 0
 
   // 헤더 배지는 실제 응답 상태를 그대로 반영합니다(실시간 / 예시 / 연결 실패 / 불러오는 중).
-  const states = [bus.state, train.state, parking.state, facility.state]
+  // 헤더 배지는 실시간으로 바뀌는 운행·주차·버스 상태만 반영합니다.
+  // 시설정보는 원본이 월 1회 갱신되는 목록이라 '실시간' 배지에서 빼고, 탭 안에서 직접 상태를 보여 줍니다.
+  const states = [bus.state, train.state, parking.state]
   const dataState: DataState = states.includes('error')
     ? 'error'
     : states.includes('live')
