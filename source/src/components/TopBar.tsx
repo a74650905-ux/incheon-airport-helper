@@ -1,12 +1,13 @@
 // 상단 바 — 흰 바탕 + 1px 보더. 브랜드 · (데스크톱) 탭 · 실시간 상태 · 전역 T1/T2.
 import { useApp } from '../state/appData'
 import type { DataState, TabId } from '../state/appData'
-import { BusIcon, ChecklistIcon, ParkingIcon, PlaneIcon, TrainIcon } from './Icons'
+import { BusIcon, ChecklistIcon, FacilityIcon, ParkingIcon, PlaneIcon, TrainIcon } from './Icons'
 
 export const TABS: { id: TabId; label: string; Icon: typeof BusIcon }[] = [
   { id: 'bus', label: '공항버스', Icon: BusIcon },
   { id: 'train', label: '공항철도', Icon: TrainIcon },
   { id: 'parking', label: '주차장', Icon: ParkingIcon },
+  { id: 'facility', label: '시설 안내', Icon: FacilityIcon },
   { id: 'check', label: '출국 준비', Icon: ChecklistIcon },
 ]
 

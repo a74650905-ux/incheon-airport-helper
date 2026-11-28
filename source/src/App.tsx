@@ -5,6 +5,7 @@ import { Dashboard } from './components/Dashboard'
 import { BusTab } from './components/BusTab'
 import { TrainTab } from './components/TrainTab'
 import { ParkingTab } from './components/ParkingTab'
+import { FacilityTab } from './components/FacilityTab'
 import { ChecklistTab } from './components/ChecklistTab'
 import { SiteFooter } from './components/SiteFooter'
 
@@ -33,6 +34,7 @@ function Shell() {
         {tab === 'bus' && <BusTab />}
         {tab === 'train' && <TrainTab />}
         {tab === 'parking' && <ParkingTab />}
+        {tab === 'facility' && <FacilityTab />}
         {tab === 'check' && <ChecklistTab />}
 
         <SiteFooter />

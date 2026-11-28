@@ -7,10 +7,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react'
 import {
   BusRoute,
+  Facility,
   Parking,
   Train,
   busExamples,
   fetchBusRoutes,
+  fetchFacilities,
   fetchParkingLots,
   fetchTrainSchedule,
   trainExamples,
@@ -18,7 +20,7 @@ import {
 
 export type DataState = 'loading' | 'live' | 'sample' | 'error'
 export type Terminal = 'T1' | 'T2'
-export type TabId = 'bus' | 'train' | 'parking' | 'check'
+export type TabId = 'bus' | 'train' | 'parking' | 'facility' | 'check'
 
 export type ChecklistItem = { id: number; title: string; helper: string; completed: boolean }
 
@@ -138,6 +140,8 @@ type AppData = {
   bus: Load<BusRoute[]>
   train: Load<Train[]> & { drvDt: string }
   parking: Load<Parking[]>
+  // 시설정보는 원본이 월 1회 갱신되는 정적 목록이라 건수·수집 시각을 함께 보관합니다.
+  facility: Load<Facility[]> & { totalCount: number; received: number; count: number }
   dataState: DataState
   checklist: {
     items: ChecklistItem[]
@@ -154,11 +158,11 @@ type AppData = {
 const AppDataContext = createContext<AppData | null>(null)
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
-  // 주소 끝의 #check / #train / #parking 으로 바로 그 탭을 열 수 있습니다(공유·북마크용).
+  // 주소 끝의 #check / #train / #parking / #facility 로 바로 그 탭을 열 수 있습니다(공유·북마크용).
   const [nav, setNav] = useState<{ tab: TabId; anchor: string | null; seq: number }>({
     tab: ((): TabId => {
       const hash = window.location.hash.replace('#', '')
-      return hash === 'train' || hash === 'parking' || hash === 'check' ? hash : 'bus'
+      return hash === 'train' || hash === 'parking' || hash === 'check' || hash === 'facility' ? hash : 'bus'
     })(),
     anchor: null,
     seq: 0,
@@ -185,6 +189,14 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     state: 'loading',
     fetchedAt: '',
   })
+  const [facility, setFacility] = useState<{
+    data: Facility[]
+    state: DataState
+    fetchedAt: string
+    totalCount: number
+    received: number
+    count: number
+  }>({ data: [], state: 'loading', fetchedAt: '', totalCount: 0, received: 0, count: 0 })
 
   const loadBus = useCallback(async () => {
     setBus((prev) => ({ ...prev, state: 'loading' }))
@@ -221,10 +233,32 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const loadFacility = useCallback(async () => {
+    setFacility((prev) => ({ ...prev, state: 'loading' }))
+    try {
+      const result = await fetchFacilities()
+      setFacility({
+        data: result.data,
+        // 시설은 예시 데이터로 대신 채우지 않습니다. 받은 자료가 없으면 연결 실패로 표시합니다.
+        state: result.data.length ? 'live' : 'error',
+        fetchedAt: result.meta.fetchedAt ?? '',
+        totalCount: result.meta.totalCount,
+        received: result.meta.received,
+        count: result.meta.count,
+      })
+    } catch {
+      setFacility((prev) => ({ ...prev, data: [], state: 'error', fetchedAt: '' }))
+    }
+  }, [])
+
   useEffect(() => {
     loadBus()
     loadTrain()
   }, [loadBus, loadTrain])
+
+  useEffect(() => {
+    loadFacility()
+  }, [loadFacility])
 
   useEffect(() => {
     loadParking(terminal)
@@ -278,7 +312,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const rate = items.length ? Math.round((completed / items.length) * 100) : 0
 
   // 헤더 배지는 실제 응답 상태를 그대로 반영합니다(실시간 / 예시 / 연결 실패 / 불러오는 중).
-  const states = [bus.state, train.state, parking.state]
+  const states = [bus.state, train.state, parking.state, facility.state]
   const dataState: DataState = states.includes('error')
     ? 'error'
     : states.includes('live')
@@ -303,6 +337,15 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       reload: loadTrain,
     },
     parking: { data: parking.data, state: parking.state, fetchedAt: parking.fetchedAt, reload: () => loadParking(terminal) },
+    facility: {
+      data: facility.data,
+      state: facility.state,
+      fetchedAt: facility.fetchedAt,
+      totalCount: facility.totalCount,
+      received: facility.received,
+      count: facility.count,
+      reload: loadFacility,
+    },
     dataState,
     checklist: { items, loading: checkLoading, completed, rate, message, toggle, remove, add },
   }

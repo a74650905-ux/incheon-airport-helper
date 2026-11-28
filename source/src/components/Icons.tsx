@@ -62,6 +62,17 @@ export const ParkingIcon = (p: IconProps) => (
   </Icon>
 )
 
+// 시설 안내 — 터미널 건물(지붕·기둥·입구) 모노라인.
+export const FacilityIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 20.5h18" />
+    <path d="M5 20.5V8.6l7-3.9 7 3.9v11.9" />
+    <path d="M9.6 20.5v-5.4h4.8v5.4" />
+    <path d="M9.6 10.6h.01" />
+    <path d="M14.4 10.6h.01" />
+  </Icon>
+)
+
 export const ChecklistIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="4" y="4.5" width="16" height="16.5" rx="3" />
@@ -158,6 +169,12 @@ export const InfoIcon = (p: IconProps) => (
     <circle cx="12" cy="12" r="8.5" />
     <path d="M12 11v5" />
     <path d="M12 7.8h.01" />
+  </Icon>
+)
+
+export const PhoneIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.9Z" />
   </Icon>
 )
 

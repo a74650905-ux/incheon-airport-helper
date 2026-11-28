@@ -2096,6 +2096,134 @@ a.partner-card:hover {
   text-align: center;
 }
 
+/* ── 시설 안내 ─────────────────────────────────────────────────────── */
+.fac-search {
+  margin-top: 11px;
+}
+.fac-list {
+  margin-top: 10px;
+}
+.fac-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 98px;
+}
+/* 왼쪽 기둥 — 터미널과 층. 이름·배지·위치보다 먼저 눈에 들어오게 합니다. */
+.fac-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-top: 1px;
+  line-height: 1.35;
+}
+.fac-rail b {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.fac-rail span {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.fac-body {
+  min-width: 0;
+}
+.fac-body h3 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.fac-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.fac-badge {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #f1f3f7;
+  color: #5a6678;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.fac-badge[data-tone='duty'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.fac-badge[data-tone='arr'] {
+  background: #fff5ea;
+  color: #b45309;
+}
+.fac-loc {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.fac-loc svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #97a2b4;
+}
+.fac-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 12px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.fac-hours,
+.fac-tel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.fac-hours svg,
+.fac-tel svg {
+  flex: 0 0 auto;
+  color: #a3adbd;
+}
+.fac-tel {
+  color: var(--text-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+.fac-tel:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+@media (min-width: 900px) {
+  .fac-row {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 2px;
+  }
+  .fac-body h3 {
+    font-size: 15px;
+  }
+  .fac-loc,
+  .fac-meta {
+    font-size: 12px;
+  }
+}
+
 /* ── 모바일 하단 탭바 ──────────────────────────────────────────────── */
 .tabbar {
   position: fixed;
@@ -2104,7 +2232,8 @@ a.partner-card:hover {
   bottom: 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* 탭 5개(공항버스·공항철도·주차장·시설 안내·출국 준비)가 390px 에서도 같은 폭으로 들어갑니다. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border-top: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.88);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
@@ -2123,10 +2252,12 @@ a.partner-card:hover {
   justify-content: center;
   gap: 2px;
   height: var(--tabbar-h);
+  padding: 0 2px;
   color: var(--muted);
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 .tab-icon {
   display: grid;

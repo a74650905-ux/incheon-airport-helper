@@ -11,12 +11,43 @@ const USE_LIVE_API = true
 export type BusRoute = { number: string; region: string; airportFirst: string; airportLast: string; t1First: string; t2First: string; fare?: string; busClass?: string }
 export type Train = { number: string; type: '일반' | '직행'; from: string; to: string; depart: string; arrive: string; duration: string; departAt: number }
 export type Parking = { name: string; total: number; parked: number; available: number; status: '여유' | '보통' | '혼잡' | '미운영'; updatedAt?: string }
+// 여객터미널 시설 — 터미널(terminalid)은 P01 제1터미널 / P02 탑승동 / P03 제2터미널입니다.
+export type Facility = {
+  sn: string
+  name: string
+  item: string
+  loc: string
+  lcat: string
+  mcat: string
+  scat: string
+  duty: 'Y' | 'N' | ''
+  terminal: string
+  floor: string
+  hours: string
+  tel: string
+  arrordep: string
+}
 
 type LiveMeta = { fetchedAt?: string; drvDt?: string }
 
 type BusRecord = { area?: string; busnumber?: string; toawfirst?: string; toawlast?: string; t1endfirst?: string; t1endlast?: string; t2endfirst?: string; t2endlast?: string; adultfare?: string; busclass?: string; cpname?: string }
 type TrainRecord = { drvDt?: string; trnNo?: string; trnClsfNm?: string; stnCd?: string; stopDvsnCd?: string; planDptrDttm?: string; planArrvDttm?: string }
 type ParkingRecord = { floor?: string; parking?: string; parkingarea?: string; datetm?: string }
+type FacilityRecord = {
+  sn?: string
+  facilitynm?: string
+  facilityitem?: string
+  lcnm?: string
+  lcategorynm?: string
+  mcategorynm?: string
+  scategorynm?: string
+  lcduty?: string
+  terminalid?: string
+  floorinfo?: string
+  servicetime?: string
+  tel?: string
+  arrordep?: string
+}
 
 const api = (path: string) => fetch(`${API_BASE}/api/${path}`, { headers: { Accept: 'application/json' } })
 
@@ -42,6 +73,40 @@ export const STATION_NAMES: Record<string, string> = {
 // 앱은 '출국' 도우미이므로 서울역 출발 열차를 보여주고, 도착은 2터미널 종착 시각을 씁니다.
 export const BOARD_STATION = '010'
 export const AIRPORT_STATION = '110'
+
+// 시설정보의 terminalid 는 P01·P02·P03 세 가지뿐이고, lcnm 에는 '제1교통센터' 처럼 터미널과 다른 위치도 들어 있습니다.
+export const FACILITY_TERMINALS: { id: string; short: string; label: string }[] = [
+  { id: 'P01', short: 'T1', label: '제1터미널' },
+  { id: 'P03', short: 'T2', label: '제2터미널' },
+  { id: 'P02', short: '탑승동', label: '탑승동' },
+]
+const TERMINAL_BY_ID: Record<string, { short: string; label: string }> = Object.fromEntries(
+  FACILITY_TERMINALS.map((t) => [t.id, t]),
+)
+export const terminalShort = (id: string) => TERMINAL_BY_ID[id]?.short ?? '기타'
+export const terminalName = (id: string) => TERMINAL_BY_ID[id]?.label ?? '인천공항'
+
+// floorinfo 는 실데이터에서 F1~F5·B1·B2 로 옵니다(문서의 1F·1B 표기와 다름). F3 → 3층, B1 → 지하 1층.
+export const floorLabel = (raw?: string) => {
+  const value = String(raw ?? '').trim().toUpperCase()
+  const above = value.match(/^F(\d+)$/) ?? value.match(/^(\d+)F$/)
+  if (above) return `${Number(above[1])}층`
+  const below = value.match(/^B(\d+)$/) ?? value.match(/^(\d+)B$/)
+  if (below) return `지하 ${Number(below[1])}층`
+  return value
+}
+
+// servicetime — '00:00 ~ 24:00' 은 24시간이지만, '00:00 ~ 00:00'(작품·조형물 등)과 빈 값은 운영시간이 따로 없습니다.
+export const hoursLabel = (raw?: string) => {
+  const value = String(raw ?? '').trim()
+  if (!value) return '운영시간 별도 확인'
+  const range = value.match(/^(\d{1,2}:\d{2})\s*[~\-]\s*(\d{1,2}:\d{2})$/)
+  if (!range) return value
+  const [, from, to] = range
+  if (from === '00:00' && to === '24:00') return '24시간'
+  if (from === '00:00' && to === '00:00') return '운영시간 별도 확인'
+  return `${from} ~ ${to}`
+}
 
 const pad2 = (value: string) => value.padStart(2, '0')
 // '0450' → '04:50'
@@ -185,6 +250,58 @@ export async function fetchTrainSchedule(): Promise<{ data: Train[]; example: bo
     .sort((a, b) => a.departAt - b.departAt)
 
   return { data: data.length ? data : trainExamples, example: data.length === 0, meta: { fetchedAt: payload.fetchedAt, drvDt: payload.drvDt } }
+}
+
+export async function fetchFacilities(): Promise<{
+  data: Facility[]
+  meta: LiveMeta & { totalCount: number; received: number; count: number }
+}> {
+  const empty = { totalCount: 0, received: 0, count: 0 }
+  if (!USE_LIVE_API) return { data: [], meta: empty }
+  const response = await api('facilities')
+  if (!response.ok) throw new Error('시설 정보를 불러오지 못했습니다.')
+  const payload = await response.json() as {
+    ok?: boolean
+    items?: FacilityRecord[]
+    fetchedAt?: string
+    totalCount?: number
+    received?: number
+    count?: number
+  }
+  if (payload.ok === false) throw new Error('시설 정보를 불러오지 못했습니다.')
+  const data: Facility[] = (payload.items ?? [])
+    .map((item) => ({
+      sn: String(item.sn ?? ''),
+      name: String(item.facilitynm ?? '').trim(),
+      item: String(item.facilityitem ?? '').trim(),
+      loc: String(item.lcnm ?? '').trim(),
+      lcat: String(item.lcategorynm ?? '').trim(),
+      mcat: String(item.mcategorynm ?? '').trim(),
+      scat: String(item.scategorynm ?? '').trim(),
+      duty: (String(item.lcduty ?? '').trim() === 'Y' ? 'Y' : String(item.lcduty ?? '').trim() === 'N' ? 'N' : '') as Facility['duty'],
+      terminal: String(item.terminalid ?? '').trim(),
+      floor: String(item.floorinfo ?? '').trim(),
+      hours: String(item.servicetime ?? '').trim(),
+      tel: String(item.tel ?? '').trim(),
+      arrordep: String(item.arrordep ?? '').trim(),
+    }))
+    .filter((item) => item.name)
+    // 같은 터미널끼리 모으고 이름순으로 — 원본은 sn 순서라 층·구역이 뒤섞여 있습니다.
+    .sort((a, b) => {
+      const order = (id: string) => FACILITY_TERMINALS.findIndex((t) => t.id === id)
+      const diff = order(a.terminal) - order(b.terminal)
+      if (diff !== 0) return diff
+      return a.name.localeCompare(b.name, 'ko')
+    })
+  return {
+    data,
+    meta: {
+      fetchedAt: payload.fetchedAt,
+      totalCount: payload.totalCount ?? 0,
+      received: payload.received ?? data.length,
+      count: payload.count ?? data.length,
+    },
+  }
 }
 
 export async function fetchParkingLots(terminal: 'T1' | 'T2'): Promise<{ data: Parking[]; example: boolean; meta: LiveMeta }> {
