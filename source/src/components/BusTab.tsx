@@ -1,145 +1,152 @@
-import { useEffect, useMemo, useState } from 'react'
-import { BusRoute, busExamples, fetchBusRoutes } from '../services/airportData'
-import { useLiveStatus } from './LiveStatus'
-import { EmptyState, ErrorNotice, PanelHead, Skeleton, SourceNote, TerminalSwitch } from './ui'
+// 공항버스 — 지역 칩 필터 + 한 줄 리스트.
+// 177개 노선을 똑같은 카드 상자에 가두지 않고, 구분선으로 나뉜 행으로 촘촘하게 보여 줍니다.
+import { useMemo, useState } from 'react'
+import { BusRoute } from '../services/airportData'
+import { useApp } from '../state/appData'
+import type { DataState } from '../state/appData'
 import { SearchIcon } from './Icons'
+import { EmptyState, ErrorNotice, PanelHead, Skeleton, SourceNote } from './ui'
 
-type Props = { terminal: 'T1' | 'T2'; setTerminal: (value: 'T1' | 'T2') => void }
+type BucketId = '전체' | '서울' | '경기' | '인천' | '지방' | '심야'
 
-export function BusTab({ terminal, setTerminal }: Props) {
+const BUCKETS: { id: BucketId; label: string }[] = [
+  { id: '전체', label: '전체' },
+  { id: '서울', label: '서울' },
+  { id: '경기', label: '경기' },
+  { id: '인천', label: '인천' },
+  { id: '지방', label: '지방' },
+  { id: '심야', label: '심야' },
+]
+
+// area 필드는 지역 코드(1~7)를 이름으로 바꿔 areaName 에 담아 옵니다.
+// 예시 데이터에는 areaName 이 없으므로 region 앞머리로 대신 판별합니다.
+const areaOf = (route: BusRoute) => (route as BusRoute & { areaName?: string }).areaName ?? route.region.split(' · ')[0]
+
+const bucketOf = (route: BusRoute): BucketId => {
+  if (/^N/i.test(route.number)) return '심야'
+  const area = areaOf(route)
+  if (area.startsWith('서울')) return '서울'
+  if (area.startsWith('경기')) return '경기'
+  if (area.startsWith('인천')) return '인천'
+  return '지방'
+}
+
+const STATUS_TEXT: Record<DataState, string> = {
+  loading: '불러오는 중',
+  live: '실시간 공공데이터',
+  sample: '예시 데이터',
+  error: '실시간 연동 실패',
+}
+
+export function BusTab() {
+  const { bus, terminal } = useApp()
   const [query, setQuery] = useState('')
-  const [data, setData] = useState<BusRoute[]>(busExamples)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-  const [example, setExample] = useState(true)
-  const [fetchedAt, setFetchedAt] = useState('')
+  const [bucket, setBucket] = useState<BucketId>('전체')
 
-  const load = async () => {
-    setLoading(true)
-    setError(false)
-    try {
-      const result = await fetchBusRoutes()
-      setData(result.data)
-      setExample(result.example)
-      setFetchedAt(result.meta.fetchedAt ?? '')
-    } catch {
-      setError(true)
-      setData(busExamples)
-      setExample(true)
-      setFetchedAt('')
-    } finally {
-      setLoading(false)
-    }
-  }
+  const counts = useMemo(() => {
+    const base: Record<BucketId, number> = { 전체: bus.data.length, 서울: 0, 경기: 0, 인천: 0, 지방: 0, 심야: 0 }
+    for (const route of bus.data) base[bucketOf(route)] += 1
+    return base
+  }, [bus.data])
 
-  useEffect(() => {
-    load()
-  }, [])
+  const rows = useMemo(() => {
+    const keyword = query.trim().toLowerCase()
+    return bus.data.filter((item) => {
+      if (bucket !== '전체' && bucketOf(item) !== bucket) return false
+      if (!keyword) return true
+      return `${item.number} ${item.region}`.toLowerCase().includes(keyword)
+    })
+  }, [bus.data, bucket, query])
 
-  useLiveStatus(loading ? 'loading' : error ? 'error' : example ? 'sample' : 'live')
-
-  const rows = useMemo(
-    () => data.filter((item) => `${item.number} ${item.region}`.toLowerCase().includes(query.toLowerCase())),
-    [data, query],
+  const meta = (
+    <>
+      <span className="dot" data-tone={bus.state} aria-hidden="true" />
+      {STATUS_TEXT[bus.state]}
+      {bus.state !== 'loading' &&
+        ` · ${bus.data.length}개 노선${bus.fetchedAt ? ` · ${bus.fetchedAt} 기준` : ''}`}
+    </>
   )
 
-  // 터미널별 종점 첫차 — 선택한 터미널을 강조합니다.
-  const terminalTimes = (route: BusRoute) => [
-    { code: 'T1' as const, label: 'T1 종점행 첫차', value: route.t1First },
-    { code: 'T2' as const, label: 'T2 종점행 첫차', value: route.t2First },
-  ]
-
   return (
-    <section className="panel" aria-label="공항버스 정보">
-      <PanelHead eyebrow="출국 교통 안내" title="공항버스" onRefresh={load} busy={loading} />
+    <section className="panel" id="panel-top" aria-label="공항버스 정보">
+      <PanelHead title="공항버스" meta={meta} onRefresh={bus.reload} busy={bus.state === 'loading'} />
 
-      <div className="controls">
-        <TerminalSwitch value={terminal} onChange={setTerminal} label="버스 도착 터미널 선택" />
-        <div className="search-field">
-          <SearchIcon size={18} />
-          <input
-            id="bus-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="버스번호 또는 운항지역을 입력하세요"
-            aria-label="지역·노선 검색"
-          />
-        </div>
+      <div className="search-field">
+        <SearchIcon size={17} />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="버스번호 또는 운항지역 검색"
+          aria-label="지역·노선 검색"
+        />
       </div>
 
-      {error && <ErrorNotice onRetry={load} />}
-
-      <div className="meta-block">
-        <SourceNote>출처: 인천국제공항공사_버스정보_인천국제공항 버스 정보 · 기준일: 화면 열람 시점</SourceNote>
-        {example ? (
-          <p className="data-note" data-tone="sample">
-            ※ 예시 데이터 — 실시간 연동에 실패해 예시 값으로 표시합니다.
-          </p>
-        ) : (
-          <p className="data-note" data-tone="live">
-            <span className="dot" aria-hidden="true" />
-            실시간 공공데이터 연동 (인천국제공항공사)
-            {fetchedAt && ` · ${fetchedAt} 기준`} · 노선 {data.length}개
-          </p>
-        )}
+      <div className="chip-row" role="group" aria-label="지역 필터">
+        {BUCKETS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="chip tap"
+            aria-pressed={bucket === item.id}
+            onClick={() => setBucket(item.id)}
+          >
+            {item.label}
+            <span className="chip-count">{counts[item.id]}</span>
+          </button>
+        ))}
       </div>
 
-      {query.trim() && !loading && (
-        <p className="result-count" aria-live="polite">
-          ‘{query.trim()}’ 검색 결과 <strong>{rows.length}</strong>개
-        </p>
-      )}
+      {bus.state === 'error' && <ErrorNotice onRetry={bus.reload} />}
 
-      {loading ? (
-        <Skeleton rows={3} />
+      <p className="result-line" aria-live="polite">
+        {query.trim() ? `‘${query.trim()}’ 검색 결과 ` : bucket === '전체' ? '전체 노선 ' : `${bucket} 노선 `}
+        <strong>{rows.length}</strong>
+        {terminal === 'T1' ? ' · 제1터미널 종점 첫차' : ' · 제2터미널 종점 첫차'}
+      </p>
+
+      {bus.state === 'loading' ? (
+        <Skeleton rows={6} />
       ) : rows.length ? (
-        <div className="bus-grid">
+        <div className="rowlist">
           {rows.map((route, index) => (
-            <article className="card bus-card" key={`${route.number}-${index}`}>
-              <div className="bus-card-head">
-                <span className="route-badge">{route.number}</span>
-                <div className="bus-card-text">
-                  <h3>{route.region}</h3>
-                  {(route.busClass || route.fare) && (
-                    <p className="bus-meta">{[route.busClass, route.fare && `${route.fare}원`].filter(Boolean).join(' · ')}</p>
-                  )}
-                </div>
+            <article className="bus-row" key={`${route.number}-${route.region}-${index}`}>
+              <div className="bus-no">{route.number}</div>
+              <div className="bus-body">
+                <h3>{route.region}</h3>
+                <p>
+                  공항행 {route.airportFirst}–{route.airportLast}
+                  {route.busClass && ` · ${route.busClass}`}
+                  {route.fare && ` · ${route.fare}원`}
+                </p>
               </div>
-
-              <div className="bus-times">
-                <div className="time-cell">
-                  <span className="time-label">공항행 첫차</span>
-                  <span className="time-value">{route.airportFirst}</span>
-                </div>
-                <div className="time-cell">
-                  <span className="time-label">공항행 막차</span>
-                  <span className="time-value">{route.airportLast}</span>
-                </div>
-              </div>
-
-              <div className="terminal-times">
-                {terminalTimes(route).map((time) => (
-                  <div
-                    key={time.code}
-                    className="terminal-time"
-                    data-active={time.code === terminal}
-                    data-empty={time.value === '-'}
-                  >
-                    <span className="tt-label">
-                      {time.label}
-                      {time.code === terminal && <em className="tt-tag">선택</em>}
-                    </span>
-                    <span className="tt-value">{time.value}</span>
-                  </div>
-                ))}
+              <div className="bus-terminals">
+                <span data-on={terminal === 'T1'}>
+                  <em>T1</em>
+                  {route.t1First}
+                </span>
+                <span data-on={terminal === 'T2'}>
+                  <em>T2</em>
+                  {route.t2First}
+                </span>
               </div>
             </article>
           ))}
         </div>
       ) : (
-        <EmptyState>연결된 데이터가 없습니다</EmptyState>
+        <EmptyState>조건에 맞는 노선이 없습니다</EmptyState>
       )}
+
+      <div className="panel-foot">
+        <SourceNote>
+          출처: 인천국제공항공사_버스정보_인천국제공항 버스 정보 · 기준일: 화면 열람 시점
+        </SourceNote>
+        {(bus.state === 'sample' || bus.state === 'error') && (
+          <p className="data-note" data-tone="sample">
+            ※ 예시 데이터 — 실시간 연동에 실패해 예시 값으로 표시합니다.
+          </p>
+        )}
+      </div>
     </section>
   )
 }

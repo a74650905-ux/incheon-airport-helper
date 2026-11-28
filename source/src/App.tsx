@@ -1,58 +1,40 @@
-import { useState } from 'react'
+import { useEffect } from 'react'
+import { AppDataProvider, useApp } from './state/appData'
+import { TABS, TopBar } from './components/TopBar'
+import { Dashboard } from './components/Dashboard'
 import { BusTab } from './components/BusTab'
 import { TrainTab } from './components/TrainTab'
 import { ParkingTab } from './components/ParkingTab'
 import { ChecklistTab } from './components/ChecklistTab'
 import { SiteFooter } from './components/SiteFooter'
-import { Header } from './components/Header'
-import { LiveStatusProvider } from './components/LiveStatus'
-import { BusIcon, ChecklistIcon, ParkingIcon, TrainIcon } from './components/Icons'
 
-const TABS = [
-  { id: 'bus', label: '공항버스', Icon: BusIcon },
-  { id: 'train', label: '공항철도', Icon: TrainIcon },
-  { id: 'parking', label: '주차장', Icon: ParkingIcon },
-  { id: 'check', label: '출국 준비', Icon: ChecklistIcon },
-] as const
+function Shell() {
+  const { tab, setTab, navAnchor, navSeq } = useApp()
 
-type Tab = (typeof TABS)[number]['id']
-
-export default function App() {
-  const [active, setActive] = useState<Tab>('bus')
-  const [busTerminal, setBusTerminal] = useState<'T1' | 'T2'>('T1')
-  const [parkingTerminal, setParkingTerminal] = useState<'T1' | 'T2'>('T1')
+  // 탭을 바꾸면 화면 맨 위(대시보드)로, 특정 위치를 지정했으면 그 위치로 이동합니다.
+  useEffect(() => {
+    if (navSeq === 0) return
+    const target = navAnchor ? document.getElementById(navAnchor) : null
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    else window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [navSeq, navAnchor])
 
   return (
-    <LiveStatusProvider>
+    <>
       <a className="skip-link" href="#main">
         본문으로 바로가기
       </a>
 
-      <Header />
-
-      {/* 데스크톱: 상단 가로 탭. 모바일: 아래 고정 탭바. */}
-      <nav className="tabs-top" aria-label="주요 메뉴">
-        <div className="wrap tabs-top-inner">
-          {TABS.map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              className="tab-top"
-              aria-current={active === id ? 'page' : undefined}
-              onClick={() => setActive(id)}
-            >
-              <Icon size={18} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-      </nav>
+      <TopBar />
 
       <main id="main" className="wrap main">
-        {active === 'bus' && <BusTab terminal={busTerminal} setTerminal={setBusTerminal} />}
-        {active === 'train' && <TrainTab />}
-        {active === 'parking' && <ParkingTab terminal={parkingTerminal} setTerminal={setParkingTerminal} />}
-        {active === 'check' && <ChecklistTab />}
+        <Dashboard />
+
+        {tab === 'bus' && <BusTab />}
+        {tab === 'train' && <TrainTab />}
+        {tab === 'parking' && <ParkingTab />}
+        {tab === 'check' && <ChecklistTab />}
+
         <SiteFooter />
       </main>
 
@@ -61,17 +43,25 @@ export default function App() {
           <button
             key={id}
             type="button"
-            className="tab"
-            aria-current={active === id ? 'page' : undefined}
-            onClick={() => setActive(id)}
+            className="tab tap"
+            aria-current={tab === id ? 'page' : undefined}
+            onClick={() => setTab(id)}
           >
             <span className="tab-icon">
-              <Icon size={21} />
+              <Icon size={20} />
             </span>
             <span className="tab-label">{label}</span>
           </button>
         ))}
       </nav>
-    </LiveStatusProvider>
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <AppDataProvider>
+      <Shell />
+    </AppDataProvider>
   )
 }

@@ -1,8 +1,7 @@
 // '공항 출발 전 준비 (제휴 안내)' 카드 섹션
 //
 // 세시간전(3hoursahead.com) 스튜디오에서 발급한 실제 제휴 단축 링크 3종을 연결했습니다.
-// url 이 빈 카드는 '준비 중' 상태로 표시되고, 누를 수 없는 안내 카드로 남습니다.
-// 링크를 바꿀 때는 PARTNER_LINKS 의 url 만 교체하면 됩니다.
+// 링크·rel·대가성 고지문·안내 문구는 이전 버전과 같습니다. 링크를 바꿀 때는 PARTNER_LINKS 의 url 만 교체합니다.
 import type { ComponentType } from 'react'
 import { ArrowUpRightIcon, InfoIcon, LoungeIcon, SignalIcon, TrainIcon } from './Icons'
 
@@ -38,12 +37,9 @@ const PARTNER_LINKS: Partner[] = [
 export function PartnersSection() {
   return (
     <section className="partners" aria-labelledby="partner-title">
-      <div className="partners-head">
-        <p className="eyebrow">제휴 안내</p>
-        <h2 id="partner-title">공항 출발 전 준비</h2>
-      </div>
+      <h2 id="partner-title">공항 출발 전 준비</h2>
       <p className="partner-disclosure">
-        <InfoIcon size={15} />
+        <InfoIcon size={14} />
         <span>
           이 영역은 제휴 링크 안내입니다. 링크를 통해 예약·구매하시면 일정액의 수수료를 받을 수 있으며, 이용 가격은
           같습니다.
@@ -55,9 +51,9 @@ export function PartnersSection() {
           return (
             <li key={item.id}>
               {item.url ? (
-                <a className="partner-card" href={item.url} target="_blank" rel="noopener noreferrer sponsored">
+                <a className="partner-card tap" href={item.url} target="_blank" rel="noopener noreferrer sponsored">
                   <span className="partner-icon" aria-hidden="true">
-                    <Glyph size={22} />
+                    <Glyph size={20} />
                   </span>
                   <span className="partner-text">
                     <strong>{item.title}</strong>
@@ -65,13 +61,13 @@ export function PartnersSection() {
                   </span>
                   <span className="partner-go">
                     바로가기
-                    <ArrowUpRightIcon size={14} />
+                    <ArrowUpRightIcon size={13} />
                   </span>
                 </a>
               ) : (
                 <div className="partner-card pending" aria-disabled="true">
                   <span className="partner-icon" aria-hidden="true">
-                    <Glyph size={22} />
+                    <Glyph size={20} />
                   </span>
                   <span className="partner-text">
                     <strong>{item.title}</strong>

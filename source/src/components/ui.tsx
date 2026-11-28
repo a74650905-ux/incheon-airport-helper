@@ -3,57 +3,40 @@ import type { ReactNode } from 'react'
 import { AlertIcon, RefreshIcon } from './Icons'
 import type { Parking } from '../services/airportData'
 
+/**
+ * 탭 제목 — 제목 위에 작은 영문/소제목 라벨(eyebrow)을 붙이지 않습니다.
+ * 제목의 크기·굵기·자간만으로 위계를 만들고, 오른쪽에는 상태와 새로고침만 둡니다.
+ */
 export function PanelHead({
-  eyebrow,
   title,
+  meta,
   onRefresh,
   busy,
 }: {
-  eyebrow: string
   title: string
+  meta?: ReactNode
   onRefresh?: () => void
   busy?: boolean
 }) {
   return (
     <div className="panel-head">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
+      <div className="panel-head-main">
         <h2>{title}</h2>
+        {meta && <p className="panel-meta">{meta}</p>}
       </div>
       {onRefresh && (
-        <button type="button" className="btn-ghost" onClick={onRefresh} disabled={busy} aria-busy={busy}>
-          <RefreshIcon size={16} className={busy ? 'spin' : undefined} />
-          <span>새로고침</span>
+        <button
+          type="button"
+          className="btn-icon tap"
+          onClick={onRefresh}
+          disabled={busy}
+          aria-busy={busy}
+          aria-label="새로고침"
+          title="새로고침"
+        >
+          <RefreshIcon size={17} className={busy ? 'spin' : undefined} />
         </button>
       )}
-    </div>
-  )
-}
-
-/** 터미널 선택 — 알약형 세그먼트 컨트롤 */
-export function TerminalSwitch({
-  value,
-  onChange,
-  label,
-}: {
-  value: 'T1' | 'T2'
-  onChange: (value: 'T1' | 'T2') => void
-  label: string
-}) {
-  return (
-    <div className="switch" role="group" aria-label={label}>
-      {(['T1', 'T2'] as const).map((code) => (
-        <button
-          key={code}
-          type="button"
-          className="switch-btn"
-          aria-pressed={value === code}
-          onClick={() => onChange(code)}
-        >
-          <span className="switch-code">{code}</span>
-          <span className="switch-name">{code === 'T1' ? '제1터미널' : '제2터미널'}</span>
-        </button>
-      ))}
     </div>
   )
 }
@@ -65,9 +48,10 @@ const TONE: Record<Parking['status'], string> = {
   미운영: 'muted',
 }
 
-export function StatusBadge({ status }: { status: Parking['status'] }) {
+/** 상태 배지 — 색은 점 하나에만 쓰고 글자는 뉴트럴 톤으로 둡니다. */
+export function StatusBadge({ status, onDark }: { status: Parking['status']; onDark?: boolean }) {
   return (
-    <span className="status" data-tone={TONE[status]}>
+    <span className="status" data-tone={TONE[status]} data-on-dark={onDark ? 'true' : undefined}>
       {status}
     </span>
   )
@@ -80,7 +64,7 @@ export function SourceNote({ children }: { children: ReactNode }) {
 export function ErrorNotice({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="alert" role="alert">
-      <AlertIcon size={18} />
+      <AlertIcon size={17} />
       <p>
         데이터를 불러오지 못했어요.{' '}
         <button type="button" onClick={onRetry}>
@@ -103,4 +87,13 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return <div className="empty-card">{children}</div>
+}
+
+/** 미터 게이지 — 남은 비율을 한 줄로 보여 줍니다. */
+export function Meter({ value, tone }: { value: number; tone?: 'accent' | 'muted' }) {
+  return (
+    <span className="meter" data-tone={tone ?? 'accent'} aria-hidden="true">
+      <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+    </span>
+  )
 }

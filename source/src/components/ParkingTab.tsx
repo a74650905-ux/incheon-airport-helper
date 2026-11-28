@@ -1,113 +1,76 @@
-import { useEffect, useMemo, useState } from 'react'
-import { fetchParkingLots, Parking, parkingExamples } from '../services/airportData'
-import { useLiveStatus } from './LiveStatus'
-import { ErrorNotice, PanelHead, Skeleton, StatusBadge, TerminalSwitch } from './ui'
+// 주차장 — 선택 터미널(전역 T1/T2)의 잔여면 요약 + 주차장별 리스트.
+import { useMemo } from 'react'
+import { useApp } from '../state/appData'
+import type { DataState } from '../state/appData'
+import { EmptyState, ErrorNotice, Meter, PanelHead, Skeleton, StatusBadge } from './ui'
 
-export function ParkingTab({
-  terminal,
-  setTerminal,
-}: {
-  terminal: 'T1' | 'T2'
-  setTerminal: (x: 'T1' | 'T2') => void
-}) {
-  const [data, setData] = useState<Parking[]>(parkingExamples)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-  const [example, setExample] = useState(true)
-  const [fetchedAt, setFetchedAt] = useState('')
+const STATUS_TEXT: Record<DataState, string> = {
+  loading: '불러오는 중',
+  live: '실시간 공공데이터',
+  sample: '예시 데이터',
+  error: '실시간 연동 실패',
+}
 
-  const load = async () => {
-    setLoading(true)
-    setError(false)
-    try {
-      const result = await fetchParkingLots(terminal)
-      setData(result.data)
-      setExample(result.example)
-      setFetchedAt(result.meta.fetchedAt ?? '')
-    } catch {
-      setError(true)
-      setData(parkingExamples)
-      setExample(true)
-      setFetchedAt('')
-    } finally {
-      setLoading(false)
-    }
-  }
+export function ParkingTab() {
+  const { parking, terminal } = useApp()
 
-  useEffect(() => {
-    load()
-  }, [terminal])
-
-  useLiveStatus(loading ? 'loading' : error ? 'error' : example ? 'sample' : 'live')
-
-  const total = useMemo(() => data.reduce((sum, x) => sum + x.available, 0), [data])
-  const capacity = useMemo(() => data.reduce((sum, x) => sum + x.total, 0), [data])
-  const parked = useMemo(() => data.reduce((sum, x) => sum + x.parked, 0), [data])
+  const total = useMemo(() => parking.data.reduce((sum, x) => sum + x.available, 0), [parking.data])
+  const capacity = useMemo(() => parking.data.reduce((sum, x) => sum + x.total, 0), [parking.data])
+  const parked = useMemo(() => parking.data.reduce((sum, x) => sum + x.parked, 0), [parking.data])
   const remainRate = capacity ? Math.round((total / capacity) * 100) : 0
-  const updatedAt = data.find((item) => item.updatedAt)?.updatedAt
+  const overall = !capacity ? '미운영' : remainRate >= 25 ? '여유' : remainRate >= 10 ? '보통' : '혼잡'
+  const updatedAt = parking.data.find((item) => item.updatedAt)?.updatedAt
+
+  const meta = (
+    <>
+      <span className="dot" data-tone={parking.state} aria-hidden="true" />
+      {STATUS_TEXT[parking.state]}
+      {parking.state !== 'loading' && ` · ${terminal === 'T1' ? '제1터미널' : '제2터미널'} ${parking.data.length}곳`}
+    </>
+  )
 
   return (
-    <section className="panel" aria-label="주차장 현황">
-      <PanelHead eyebrow="터미널 주차 현황" title="주차장" onRefresh={load} busy={loading} />
+    <section className="panel" id="panel-top" aria-label="주차장 현황">
+      <PanelHead title="주차장" meta={meta} onRefresh={parking.reload} busy={parking.state === 'loading'} />
 
-      <TerminalSwitch value={terminal} onChange={setTerminal} label="주차장 터미널 선택" />
-
-      {error && <ErrorNotice onRetry={load} />}
+      {parking.state === 'error' && <ErrorNotice onRetry={parking.reload} />}
 
       <div className="summary">
         <div className="summary-top">
-          <span className="summary-label">전체 잔여 주차면</span>
-          <span className="summary-rate">잔여율 {remainRate}%</span>
+          <span className="summary-label">{terminal === 'T1' ? '제1터미널' : '제2터미널'} 전체 잔여</span>
+          <StatusBadge status={overall} />
         </div>
         <p className="summary-value">
-          {total.toLocaleString()}
+          {parking.state === 'loading' ? '—' : total.toLocaleString()}
           <small>면</small>
+          <span className="summary-rate">잔여율 {remainRate}%</span>
         </p>
-        <div className="meter" aria-hidden="true">
-          <span style={{ width: `${remainRate}%` }} />
-        </div>
+        <Meter value={remainRate} />
         <p className="summary-meta">
-          {terminal === 'T1' ? '제1터미널' : '제2터미널'} 주차장 {data.length}곳 · 총 {capacity.toLocaleString()}면 중{' '}
-          {parked.toLocaleString()}면 주차 중
+          총 {capacity.toLocaleString()}면 중 {parked.toLocaleString()}면 주차 중 · 기준일{' '}
+          {updatedAt || '화면 열람 시점'}
         </p>
       </div>
 
-      <div className="meta-block">
-        <p className="source-note">
-          출처: 인천국제공항공사_주차 정보_인천공항 여객주차장 현황 · 기준일: {updatedAt || '화면 열람 시점'}
-        </p>
-        {example ? (
-          <p className="data-note" data-tone="sample">
-            ※ 예시 데이터 — 실시간 연동에 실패해 예시 값으로 표시합니다.
-          </p>
-        ) : (
-          <p className="data-note" data-tone="live">
-            <span className="dot" aria-hidden="true" />
-            실시간 공공데이터 연동 (인천국제공항공사)
-            {fetchedAt && ` · ${fetchedAt} 기준`}
-          </p>
-        )}
-      </div>
-
-      {loading ? (
-        <Skeleton rows={3} />
-      ) : (
-        <div className="lot-grid">
-          {data.map((item) => {
+      {parking.state === 'loading' ? (
+        <Skeleton rows={5} />
+      ) : parking.data.length ? (
+        <div className="rowlist lot-list">
+          {parking.data.map((item) => {
             const off = item.status === '미운영'
             const rate = item.total ? Math.round((item.available / item.total) * 100) : 0
             return (
-              <article className="card lot-card" key={item.name}>
-                <div className="lot-head">
+              <article className="lot-row" key={item.name}>
+                <div className="lot-main">
                   <h3>{item.name}</h3>
                   <StatusBadge status={item.status} />
                 </div>
-                <p className="lot-available" data-off={off}>
+                <p className="lot-value">
                   <strong>{off ? '—' : item.available.toLocaleString()}</strong>
                   <span>{off ? '운영하지 않음' : '면 남음'}</span>
                 </p>
-                <div className="gauge" data-tone={item.status} aria-hidden="true">
-                  <span style={{ width: `${off ? 0 : rate}%` }} />
+                <div className="lot-meter">
+                  <Meter value={off ? 0 : rate} tone={off ? 'muted' : 'accent'} />
                 </div>
                 <dl className="lot-specs">
                   <div>
@@ -127,7 +90,20 @@ export function ParkingTab({
             )
           })}
         </div>
+      ) : (
+        <EmptyState>주차장 정보가 없습니다</EmptyState>
       )}
+
+      <div className="panel-foot">
+        <p className="source-note">
+          출처: 인천국제공항공사_주차 정보_인천공항 여객주차장 현황 · 기준일: {updatedAt || '화면 열람 시점'}
+        </p>
+        {(parking.state === 'sample' || parking.state === 'error') && (
+          <p className="data-note" data-tone="sample">
+            ※ 예시 데이터 — 실시간 연동에 실패해 예시 값으로 표시합니다.
+          </p>
+        )}
+      </div>
     </section>
   )
 }
