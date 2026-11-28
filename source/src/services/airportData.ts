@@ -118,11 +118,12 @@ export async function fetchBusRoutes(): Promise<{ data: BusRoute[]; example: boo
   const data = (payload.items ?? [])
     .map((item) => {
       const raw = String(item.busnumber ?? '').trim()
-      // '6009(가락1동주민센터)' → 노선번호 '6009', 설명 '가락1동주민센터'
-      const match = raw.match(/^([^(]+?)\s*\(([^)]*)\)\s*$/)
-      const number = (match ? match[1] : raw).trim()
-      const detail = match ? match[2].trim() : ''
+      // '6009(가락1동주민센터)', 'N6000(강남고속터미널(심야))' → 노선번호와 괄호 안 설명을 나눕니다.
+      const parenAt = raw.indexOf('(')
+      const number = (parenAt > 0 ? raw.slice(0, parenAt) : raw).trim()
+      const detail = parenAt > 0 ? raw.slice(parenAt).replace(/^\(/, '').replace(/\)$/, '').trim() : ''
       const areaName = AREA_NAMES[String(item.area ?? '')] ?? String(item.area ?? '')
+      const fareNumber = Number(String(item.adultfare ?? '').replace(/[^0-9]/g, ''))
       return {
         number,
         region: [areaName, detail].filter(Boolean).join(' · '),
@@ -130,7 +131,7 @@ export async function fetchBusRoutes(): Promise<{ data: BusRoute[]; example: boo
         airportLast: hhmm(item.toawlast),
         t1First: hhmm(item.t1endfirst),
         t2First: hhmm(item.t2endfirst),
-        fare: item.adultfare ? Number(item.adultfare).toLocaleString() : '',
+        fare: fareNumber > 0 ? fareNumber.toLocaleString() : '',
         busClass: item.busclass ?? '',
         areaName,
       }
