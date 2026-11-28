@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>preview</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #dce3ec;
+        font: 11px/1.4 -apple-system, 'Segoe UI', sans-serif;
+        color: #334;
+      }
+      .row {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .box p {
+        margin: 0 0 4px;
+        font-weight: 600;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="row">
+      <div class="box">
+        <p>mobile 390 × 844</p>
+        <iframe id="mobile" src="./index.html?p=m" width="390" height="844"></iframe>
+      </div>
+      <div class="box">
+        <p>desktop 1280 × 800</p>
+        <iframe id="desktop" src="./index.html?p=d" width="1280" height="800"></iframe>
+      </div>
+    </div>
+  </body>
+</html>
