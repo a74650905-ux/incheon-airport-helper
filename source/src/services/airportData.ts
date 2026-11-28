@@ -325,3 +325,77 @@ export async function fetchParkingLots(terminal: 'T1' | 'T2'): Promise<{ data: P
   })
   return { data: data.length ? data : parkingExamplesFor(terminal), example: data.length === 0, meta: { fetchedAt: payload.fetchedAt } }
 }
+
+// ── 세계 날씨 (Cloudflare Worker 경유 · MET Norway Locationforecast 2.0) ────
+// 브라우저가 api.met.no 를 직접 부르지 않고 프록시를 거칩니다(MET 약관 권장).
+// 허용 도시 목록·좌표·캐시는 Worker 에 고정되어 있고, 여기서는 코드만 보냅니다.
+export type WeatherNow = {
+  temperature: number | null
+  symbol: string
+  condition: string
+  group: string
+  night: boolean
+  windSpeed: number | null
+  windFrom: string
+  humidity: number | null
+  pressure: number | null
+}
+
+export type WeatherDay = {
+  date: string
+  weekday: string
+  label: string
+  min: number
+  max: number
+  symbol: string
+  condition: string
+  group: string
+  night: boolean
+}
+
+export type Weather = {
+  city: { code: string; name: string; country: string; timeZone: string }
+  localTime: string
+  now: WeatherNow
+  daily: WeatherDay[]
+  updatedAt: string
+  fetchedAt: string
+}
+
+// 화면 칩 순서 — 서버(worker.mjs WEATHER_CITIES)의 코드와 같아야 합니다.
+export const WEATHER_CITIES: { code: string; name: string }[] = [
+  { code: 'icn', name: '인천공항' },
+  { code: 'hongkong', name: '홍콩' },
+  { code: 'tokyo', name: '도쿄' },
+  { code: 'osaka', name: '오사카' },
+  { code: 'fukuoka', name: '후쿠오카' },
+  { code: 'taipei', name: '타이베이' },
+  { code: 'bangkok', name: '방콕' },
+  { code: 'danang', name: '다낭' },
+  { code: 'singapore', name: '싱가포르' },
+  { code: 'bali', name: '발리' },
+  { code: 'paris', name: '파리' },
+  { code: 'london', name: '런던' },
+  { code: 'newyork', name: '뉴욕' },
+  { code: 'la', name: 'LA' },
+]
+
+export async function fetchWeather(code: string): Promise<Weather> {
+  const response = await api('weather?city=' + encodeURIComponent(code))
+  const payload = await response.json() as (Partial<Weather> & { ok?: boolean; error?: string })
+  if (!response.ok || payload.ok === false) {
+    throw new Error(payload.error || '날씨 예보를 불러오지 못했습니다.')
+  }
+  const daily = Array.isArray(payload.daily) ? payload.daily : []
+  if (!payload.city || !payload.now || daily.length === 0) {
+    throw new Error('날씨 예보를 불러오지 못했습니다.')
+  }
+  return {
+    city: payload.city,
+    localTime: String(payload.localTime ?? ''),
+    now: payload.now,
+    daily,
+    updatedAt: String(payload.updatedAt ?? ''),
+    fetchedAt: String(payload.fetchedAt ?? ''),
+  }
+}

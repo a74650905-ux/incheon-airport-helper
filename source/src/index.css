@@ -2241,6 +2241,174 @@ a.partner-card:hover {
   }
 }
 
+/* ── 세계 날씨 (출국 준비 상단) ───────────────────────────────────── */
+.weather {
+  margin-top: 20px;
+  animation: panel-in 280ms var(--ease);
+}
+.wx-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.wx-now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 14px 15px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+.wx-place {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.wx-place span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.wx-temp {
+  margin-top: 1px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.wx-temp span {
+  margin-left: 3px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.wx-cond {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.wx-code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #f1f4f9;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.wx-now > svg {
+  color: var(--text-2);
+}
+.wx-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+.wx-days {
+  border-top: 1px solid var(--line);
+}
+.wxd {
+  display: grid;
+  grid-template-columns: 46px 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.wxd:last-child {
+  border-bottom: 0;
+}
+.wxd-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.wxd[data-today='true'] .wxd-label {
+  font-weight: 700;
+  color: var(--ink);
+}
+.wxd-glyph {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.wxd-cond {
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wxd-range {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.wxd-range span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.wxd-range b {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.wx-src {
+  margin-top: 9px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.wx-src a {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 2px;
+}
+.wx-src a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent-line);
+}
+@media (min-width: 720px) {
+  .wx-temp {
+    font-size: 46px;
+  }
+}
+@media (min-width: 900px) {
+  .wx-grid {
+    grid-template-columns: 290px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .wx-days {
+    border-top: 0;
+  }
+  .wxd {
+    padding: 9px 0;
+  }
+}
+
 /* ── 모바일 하단 탭바 ──────────────────────────────────────────────── */
 .tabbar {
   position: fixed;
