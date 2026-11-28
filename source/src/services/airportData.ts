@@ -287,11 +287,13 @@ export async function fetchFacilities(): Promise<{
     }))
     .filter((item) => item.name)
     // 같은 터미널끼리 모으고 이름순으로 — 원본은 sn 순서라 층·구역이 뒤섞여 있습니다.
+    // '[경복궁면세점] …', '% 아라비카' 처럼 이름 앞에 붙은 기호는 빼고 비교해 첫 글자로 정렬합니다.
     .sort((a, b) => {
       const order = (id: string) => FACILITY_TERMINALS.findIndex((t) => t.id === id)
       const diff = order(a.terminal) - order(b.terminal)
       if (diff !== 0) return diff
-      return a.name.localeCompare(b.name, 'ko')
+      const key = (name: string) => name.replace(/^[^0-9A-Za-z가-힣]+/, '')
+      return key(a.name).localeCompare(key(b.name), 'ko')
     })
   return {
     data,
