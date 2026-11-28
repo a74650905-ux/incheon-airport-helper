@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchTrainSchedule, kstNowKey, Train, trainExamples } from '../services/airportData'
 import { useLiveStatus } from './LiveStatus'
-import { EmptyState, ErrorNotice, PanelHead, Skeleton } from './ui'
+import { EmptyState, ErrorNotice, PanelHead, Skeleton, SourceNote } from './ui'
 import { InfoIcon } from './Icons'
 
 const KINDS = ['전체', '일반', '직행'] as const

@@ -15,7 +15,19 @@
       window.addEventListener('unhandledrejection', (e) =>
         log('REJECTION: ' + (e.reason && (e.reason.stack || e.reason.message || e.reason))),
       )
-      import('./assets/index-BlFjbKhG.js').catch((e) => log('IMPORT FAIL: ' + (e && (e.stack || e.message))))
+      ;(async () => {
+        try {
+          const html = await (await fetch('./index.html')).text()
+          const match = html.match(/assets\/index-[A-Za-z0-9_-]+\.js/)
+          if (!match) return log('BUNDLE NOT FOUND IN index.html')
+          log('bundle: ' + match[0])
+          await import('./' + match[0])
+          await new Promise((r) => setTimeout(r, 1200))
+          log('rendered length: ' + document.getElementById('root').innerHTML.length)
+        } catch (e) {
+          log('IMPORT FAIL: ' + (e && (e.stack || e.message)))
+        }
+      })()
     </script>
   </body>
 </html>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { BusRoute, busExamples, fetchBusRoutes } from '../services/airportData'
 import { useLiveStatus } from './LiveStatus'
-import { EmptyState, ErrorNotice, PanelHead, Skeleton, TerminalSwitch } from './ui'
+import { EmptyState, ErrorNotice, PanelHead, Skeleton, SourceNote, TerminalSwitch } from './ui'
 import { SearchIcon } from './Icons'
 
 type Props = { terminal: 'T1' | 'T2'; setTerminal: (value: 'T1' | 'T2') => void }
