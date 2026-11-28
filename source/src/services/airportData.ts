@@ -121,9 +121,10 @@ export async function fetchBusRoutes(): Promise<{ data: BusRoute[]; example: boo
       // '6009(가락1동주민센터)', 'N6000(강남고속터미널(심야))' → 노선번호와 괄호 안 설명을 나눕니다.
       const parenAt = raw.indexOf('(')
       const number = (parenAt > 0 ? raw.slice(0, parenAt) : raw).trim()
-      const detail = parenAt > 0 ? raw.slice(parenAt).replace(/^\(/, '').replace(/\)$/, '').trim() : ''
+      const detail = parenAt > 0 ? raw.slice(parenAt).replace(/[()]/g, '').trim() : ''
       const areaName = AREA_NAMES[String(item.area ?? '')] ?? String(item.area ?? '')
-      const fareNumber = Number(String(item.adultfare ?? '').replace(/[^0-9]/g, ''))
+      // '17000, 17000'(일반·우등 동일) 같은 값이 오므로 숫자만 뽑아 중복을 지우고 범위로 표시합니다.
+      const fares = Array.from(new Set(String(item.adultfare ?? '').split(',').map((part) => Number(part.replace(/[^0-9]/g, ''))).filter((n) => n > 0)))
       return {
         number,
         region: [areaName, detail].filter(Boolean).join(' · '),
@@ -131,7 +132,7 @@ export async function fetchBusRoutes(): Promise<{ data: BusRoute[]; example: boo
         airportLast: hhmm(item.toawlast),
         t1First: hhmm(item.t1endfirst),
         t2First: hhmm(item.t2endfirst),
-        fare: fareNumber > 0 ? fareNumber.toLocaleString() : '',
+        fare: fares.length === 0 ? '' : fares.length === 1 ? fares[0].toLocaleString() : Math.min(...fares).toLocaleString() + '~' + Math.max(...fares).toLocaleString(),
         busClass: item.busclass ?? '',
         areaName,
       }
