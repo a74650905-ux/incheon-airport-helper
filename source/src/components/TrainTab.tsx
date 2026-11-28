@@ -122,6 +122,7 @@ export function TrainTab() {
           </div>
           <p className="next-meta">
             도착 {nextTrain.arrive}
+            {' '}
             <br />
             {nextTrain.duration}
           </p>
