@@ -1395,9 +1395,8 @@ svg {
   color: #9aa5b6;
 }
 .lot-place span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .lot-main {
   display: flex;
