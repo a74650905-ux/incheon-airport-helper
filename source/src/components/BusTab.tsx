@@ -63,7 +63,7 @@ export function BusTab() {
       <span className="dot" data-tone={bus.state} aria-hidden="true" />
       {STATUS_TEXT[bus.state]}
       {bus.state !== 'loading' &&
-        ` · ${bus.data.length}개 노선${bus.fetchedAt ? ` · ${bus.fetchedAt} 기준` : ''}`}
+        ` · ${bus.data.length}개 노선${bus.fetchedAt ? ` · ${bus.fetchedAt.slice(0, 16)} 기준` : ''}`}
     </>
   )
 

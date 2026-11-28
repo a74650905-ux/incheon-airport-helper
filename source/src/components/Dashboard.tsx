@@ -154,7 +154,7 @@ export function Dashboard({ compact }: { compact?: boolean }) {
 
             <span className="bento-value">
               {checklist.completed}
-              <em className="unit">/ {checklist.items.length} 완료</em>
+              <em className="unit">/{checklist.items.length} 완료</em>
             </span>
 
             <Meter value={checklist.rate} />
