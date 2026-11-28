@@ -161,7 +161,7 @@ export function CoatroomSection() {
           <div className="coat-item">
             <strong>한진택배 (대한항공·아시아나 무료 코트룸)</strong>
             <p>맡기는 곳 3층 1번 게이트 옆 / 찾는 곳 1층 1번 게이트 옆 · 24시간</p>
-            <p className="coat-sub">12.1~2.28 · KE·OZ 편명 등 조건 충족 시 최장 5일 무료</p>
+            <p className="coat-sub">대한항공 12.1~2.28 · 아시아나 접수 12.1~12.16 · 조건 충족 시 최장 5일 무료</p>
           </div>
           <div className="coat-item">
             <strong>크린업에어 (T2 세탁소)</strong>
