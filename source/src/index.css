@@ -1787,6 +1787,13 @@ a.partner-card:hover {
   color: #0a7a55;
 }
 
+/* 앵커로 이동할 때 스티키 탑바에 제목이 가리지 않도록 */
+#main,
+#panel-top,
+#partners {
+  scroll-margin-top: 72px;
+}
+
 .site-footer {
   display: grid;
   gap: 5px;
