@@ -100,7 +100,15 @@ type AppData = {
 const AppDataContext = createContext<AppData | null>(null)
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
-  const [nav, setNav] = useState<{ tab: TabId; anchor: string | null; seq: number }>({ tab: 'bus', anchor: null, seq: 0 })
+  // 주소 끝의 #check / #train / #parking 으로 바로 그 탭을 열 수 있습니다(공유·북마크용).
+  const [nav, setNav] = useState<{ tab: TabId; anchor: string | null; seq: number }>({
+    tab: ((): TabId => {
+      const hash = window.location.hash.replace('#', '')
+      return hash === 'train' || hash === 'parking' || hash === 'check' ? hash : 'bus'
+    })(),
+    anchor: null,
+    seq: 0,
+  })
   const tab = nav.tab
   const setTab = useCallback((next: TabId, anchor?: string) => {
     setNav((prev) => ({ tab: next, anchor: anchor ?? null, seq: prev.seq + 1 }))
