@@ -109,6 +109,10 @@ export function BusTab() {
         <Skeleton rows={6} />
       ) : rows.length ? (
         <div className="rowlist">
+          <div className="list-head" aria-hidden="true">
+            <span>노선 · 방면</span>
+            <span>T1 / T2 종점행 첫차</span>
+          </div>
           {rows.map((route, index) => (
             <article className="bus-row" key={`${route.number}-${route.region}-${index}`}>
               <div className="bus-no">{route.number}</div>
