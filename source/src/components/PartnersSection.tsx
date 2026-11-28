@@ -1,14 +1,32 @@
 // '공항 출발 전 준비 (제휴 안내)' 카드 섹션
 //
-// ⚠️ 확정된 제휴 URL이 아직 없습니다. 절대 임의의 링크를 넣지 마세요.
-// 링크가 확정되면 아래 PARTNER_LINKS 의 url 값만 채우면 카드가 바로 링크 버튼으로 바뀝니다.
-// (url 이 빈 카드는 '준비 중' 상태로 표시되고, 누를 수 없는 안내 카드로 남습니다.)
+// 세시간전(3hoursahead.com) 스튜디오에서 발급한 실제 제휴 단축 링크 3종을 연결했습니다.
+// url 이 빈 카드는 '준비 중' 상태로 표시되고, 누를 수 없는 안내 카드로 남습니다.
+// 링크를 바꿀 때는 PARTNER_LINKS 의 url 만 교체하면 됩니다.
 type Partner = { id: string; icon: string; title: string; desc: string; url: string }
 
 const PARTNER_LINKS: Partner[] = [
-  { id: 'lounge', icon: '🛋️', title: '공항 라운지', desc: '출국 심사 전 라운지 이용권', url: '' },
-  { id: 'train', icon: '🚄', title: '직통열차', desc: '서울역 ↔ 인천공항 직통열차', url: '' },
-  { id: 'esim', icon: '📶', title: '해외 eSIM', desc: '도착 즉시 쓰는 데이터 eSIM', url: '' },
+  {
+    id: 'lounge',
+    icon: '🛋️',
+    title: '공항 라운지',
+    desc: '인천·김포·김해 공항 라운지 1인 이용권',
+    url: 'https://3ha.in/r/974294',
+  },
+  {
+    id: 'train',
+    icon: '🚄',
+    title: '직통열차',
+    desc: '서울역 ↔ 인천공항 AREX 직통열차 편도',
+    url: 'https://3ha.in/r/974313',
+  },
+  {
+    id: 'esim',
+    icon: '📶',
+    title: '해외 eSIM',
+    desc: '전세계 130여 개국 데이터 eSIM',
+    url: 'https://3ha.in/r/974302',
+  },
 ]
 
 export function PartnersSection() {
@@ -33,6 +51,6 @@ export function PartnersSection() {
         </div>}
       </li>)}
     </ul>
-    <p className="partner-note">제휴 링크는 준비 중입니다. 확정되는 대로 이 자리에서 안내드립니다.</p>
+    <p className="partner-note">예약·결제 조건 및 환불 규정은 이동한 제휴사 페이지에서 확인해 주세요.</p>
   </section>
 }
