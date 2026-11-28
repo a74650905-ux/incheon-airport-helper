@@ -1,11 +1,11 @@
 // 인천공항 출국 도우미 — 데이터 로딩 계층 (실시간 공공데이터 연동판)
 //
 // GitHub Pages 는 백엔드가 없는 정적 호스팅이라 공공데이터포털 인증키를 브라우저에 둘 수 없습니다.
-// 그래서 인증키를 서버에만 보관하는 무료 프록시(Vercel)를 두고, 이 앱은 그 프록시에서 데이터를 받습니다.
-//   · 프록시: https://incheon-airport-proxy.vercel.app  (/api/bus, /api/train, /api/parking)
-//   · 인증키는 Vercel 환경변수(Secret)에만 있고 이 저장소에는 없습니다. 응답에도 포함되지 않습니다.
+// 그래서 인증키를 서버에만 보관하는 무료 프록시(Cloudflare Workers)를 두고, 이 앱은 그 프록시에서 데이터를 받습니다.
+//   · 프록시: https://incheon-airport-proxy.incheon-airport-helper.workers.dev  (/api/bus, /api/train, /api/parking)
+//   · 인증키는 Worker Secret(DATA_GO_KR_KEY)에만 있고 이 저장소에는 없습니다. 응답에도 포함되지 않습니다.
 //   · 프록시가 장애·쿼터 초과로 실패하면 아래 예시 데이터로 안전하게 폴백합니다.
-const API_BASE = 'https://incheon-airport-proxy.vercel.app'
+const API_BASE = 'https://incheon-airport-proxy.incheon-airport-helper.workers.dev'
 const USE_LIVE_API = true
 
 export type BusRoute = { number: string; region: string; airportFirst: string; airportLast: string; t1First: string; t2First: string; fare?: string; busClass?: string }
