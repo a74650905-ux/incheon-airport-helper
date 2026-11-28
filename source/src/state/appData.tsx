@@ -59,12 +59,17 @@ const RENAMED_DEFAULTS: Record<string, string> = {
 }
 const defaultHelper = (title: string) => defaults.find(([name]) => name === title)?.[1] ?? ''
 
+// v7에서 새로 생긴 기본 항목 — 기존 저장 목록에는 이 항목들만 합칩니다.
+const ADDED_DEFAULTS = ['보조배터리 기내 휴대 (최대 2개)', '외투 보관 여부 확인']
+
 // 새로 추가된 기본 항목을 기본 목록의 자리에 끼워 넣습니다(기존 항목·완료 표시는 그대로).
-function mergeDefaults(items: ChecklistItem[]): ChecklistItem[] {
+// only 를 주면 그 제목만 합칩니다 — 사용자가 예전에 직접 지운 다른 항목을 되살리지 않기 위해서입니다.
+function mergeDefaults(items: ChecklistItem[], only?: string[]): ChecklistItem[] {
   const titles = new Set(items.map((item) => item.title))
   let nextId = items.reduce((max, item) => Math.max(max, item.id), 0)
   const next = [...items]
   defaults.forEach(([title, helper], index) => {
+    if (only && !only.includes(title)) return
     if (titles.has(title)) return
     next.splice(Math.min(index, next.length), 0, { id: ++nextId, title, helper, completed: false })
     titles.add(title)
@@ -105,7 +110,7 @@ function readStored(): ChecklistItem[] {
       merged.push(next)
     }
     // 새 기본 항목은 한 번만 합칩니다. 사용자가 나중에 직접 지운 항목을 다시 살리지 않도록 버전 표시를 남깁니다.
-    const upgraded = localStorage.getItem(DEFAULTS_VERSION_KEY) ? merged : mergeDefaults(merged)
+    const upgraded = localStorage.getItem(DEFAULTS_VERSION_KEY) ? merged : mergeDefaults(merged, ADDED_DEFAULTS)
     const changed =
       upgraded.length !== items.length ||
       upgraded.some((item, i) => item.title !== items[i]?.title || item.helper !== items[i]?.helper)
