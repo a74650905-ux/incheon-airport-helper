@@ -1,0 +1,155 @@
+// 모노라인 SVG 아이콘 세트 — 24px 그리드, 1.75px 스트로크, 둥근 끝단.
+// 이모지를 쓰지 않고 같은 굵기·같은 곡률의 선으로만 그려 화면 전체의 인상을 하나로 맞춥니다.
+import type { ReactNode, SVGProps } from 'react'
+
+type IconProps = SVGProps<SVGSVGElement> & { size?: number }
+
+function Icon({ size = 24, children, ...rest }: IconProps & { children: ReactNode }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...rest}
+    >
+      {children}
+    </svg>
+  )
+}
+
+export const PlaneIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2 22h20" />
+    <path d="M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l1.85-.5a2 2 0 0 1 1.85.5l4.2 4.2 4.9-2.4a2 2 0 0 1 2.7 1l.4.9a2 2 0 0 1-1 2.6L6.36 17.4Z" />
+  </Icon>
+)
+
+export const BusIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 6v6" />
+    <path d="M15 6v6" />
+    <path d="M2 12h19.6" />
+    <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+    <circle cx="7" cy="18" r="2" />
+    <path d="M9 18h5" />
+    <circle cx="16" cy="18" r="2" />
+  </Icon>
+)
+
+export const TrainIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="4" y="3" width="16" height="16" rx="3" />
+    <path d="M4 11h16" />
+    <path d="M12 3v8" />
+    <path d="m8 19-2 3" />
+    <path d="m18 22-2-3" />
+    <path d="M8 15h.01" />
+    <path d="M16 15h.01" />
+  </Icon>
+)
+
+export const ParkingIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="3" width="18" height="18" rx="4.5" />
+    <path d="M9.5 17V7.5h3.25a3.25 3.25 0 0 1 0 6.5H9.5" />
+  </Icon>
+)
+
+export const ChecklistIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="4" y="4.5" width="16" height="16.5" rx="3" />
+    <path d="M9 4.5V3h6v1.5" />
+    <path d="m8.5 12.8 2.2 2.2 4.3-4.5" />
+  </Icon>
+)
+
+export const RefreshIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1" />
+    <path d="M20.5 3.5v5h-5" />
+  </Icon>
+)
+
+export const SearchIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.6-3.6" />
+  </Icon>
+)
+
+export const ArrowUpRightIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7 17 17 7" />
+    <path d="M8.5 7H17v8.5" />
+  </Icon>
+)
+
+export const ChevronRightIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m9.5 6 6 6-6 6" />
+  </Icon>
+)
+
+export const LoungeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M19 10V6.5A2.5 2.5 0 0 0 16.5 4h-9A2.5 2.5 0 0 0 5 6.5V10" />
+    <path d="M3 14.5v-2a2 2 0 0 1 4 0V15h10v-2.5a2 2 0 0 1 4 0v2a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 14.5Z" />
+    <path d="M5.5 17v2" />
+    <path d="M18.5 17v2" />
+  </Icon>
+)
+
+export const SignalIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2.5 8.8a15.5 15.5 0 0 1 19 0" />
+    <path d="M5.8 12.6a10.5 10.5 0 0 1 12.4 0" />
+    <path d="M9.2 16.4a5.5 5.5 0 0 1 5.6 0" />
+    <path d="M12 20h.01" />
+  </Icon>
+)
+
+export const CheckIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m5 12.5 4.2 4.2L19 6.5" />
+  </Icon>
+)
+
+export const TrashIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 7h16" />
+    <path d="M9.5 7V4.8h5V7" />
+    <path d="m6.5 7 .9 11.2A2 2 0 0 0 9.4 20h5.2a2 2 0 0 0 2-1.8L17.5 7" />
+    <path d="M10.5 11v5" />
+    <path d="M13.5 11v5" />
+  </Icon>
+)
+
+export const AlertIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3.8 2.8 19.7a1 1 0 0 0 .86 1.5h16.68a1 1 0 0 0 .86-1.5L12 3.8Z" />
+    <path d="M12 9.5v4.2" />
+    <path d="M12 17h.01" />
+  </Icon>
+)
+
+export const InfoIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 11v5" />
+    <path d="M12 7.8h.01" />
+  </Icon>
+)
+
+export const ClockIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 1.8" />
+  </Icon>
+)

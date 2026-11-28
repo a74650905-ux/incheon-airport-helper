@@ -1,5 +1,9 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { PartnersSection } from './PartnersSection'
+import { useLiveStatus } from './LiveStatus'
+import { PanelHead, SourceNote } from './ui'
+import { CheckIcon, TrashIcon } from './Icons'
+
 type Item = { id: number; title: string; helper: string; completed: boolean }
 
 // 정적 배포(GitHub Pages)에서는 서버가 없으므로 체크리스트를 브라우저 localStorage 에 저장합니다.
@@ -46,15 +50,25 @@ function readStored(): Item[] {
 }
 
 export function ChecklistTab() {
+  useLiveStatus('local')
+
   const [items, setItems] = useState<Item[]>([])
   const [loading, setLoading] = useState(true)
   const [title, setTitle] = useState('')
   const [message, setMessage] = useState('')
-  useEffect(() => { setItems(readStored()); setLoading(false) }, [])
+
+  useEffect(() => {
+    setItems(readStored())
+    setLoading(false)
+  }, [])
 
   const save = (next: Item[]) => {
     setItems(next)
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)) } catch { setMessage('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.') }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    } catch {
+      setMessage('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.')
+    }
   }
 
   const completed = useMemo(() => items.filter((x) => x.completed).length, [items])
@@ -64,28 +78,112 @@ export function ChecklistTab() {
   const add = (e: FormEvent) => {
     e.preventDefault()
     const nextTitle = title.trim()
-    if (!nextTitle) { setMessage('추가할 항목을 입력해 주세요.'); return }
-    if (items.some((item) => item.title === nextTitle)) { setMessage('이미 목록에 있는 항목이에요.'); return }
+    if (!nextTitle) {
+      setMessage('추가할 항목을 입력해 주세요.')
+      return
+    }
+    if (items.some((item) => item.title === nextTitle)) {
+      setMessage('이미 목록에 있는 항목이에요.')
+      return
+    }
     const nextId = items.reduce((max, item) => Math.max(max, item.id), 0) + 1
     save([...items, { id: nextId, title: nextTitle, helper: '', completed: false }])
     setTitle('')
     setMessage('')
   }
 
-  return <section className="tab-panel">
-    <div className="section-head"><div><p className="eyebrow">내 출국 준비</p><h2>출국 준비</h2></div></div>
-    <div className="progress-card">
-      <div><span>완료 현황</span><strong>{completed}<small> / {items.length}</small></strong></div>
-      <div className="progress-label"><span>완료율</span><strong className="tabular">{completionRate}%</strong></div>
-      <div className="progress-track" role="progressbar" aria-label="출국 준비 완료율" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completionRate}><span style={{ width: `${completionRate}%` }} /></div>
-      <p>출처: 일반적인 출국 준비 안내 · 기준일: 화면 열람 시점 · 이 브라우저에만 저장됩니다</p>
-    </div>
-    <form className="add-form" onSubmit={add}>
-      <label htmlFor="new-item">준비 항목 추가 <span>필수</span></label>
-      <div><input id="new-item" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 여행자보험 가입 확인" /><button>추가</button></div>
-      {message && <p className="form-message">{message}</p>}
-    </form>
-    {loading ? <div className="skeleton-list">{[1, 2, 3, 4].map((i) => <div className="skeleton" key={i} />)}</div> : <ul className="check-list">{items.map((item) => <li key={item.id} className={item.completed ? 'done' : ''}><label><input type="checkbox" checked={item.completed} onChange={() => toggle(item)} /><span><strong>{item.title}</strong>{item.helper && <small>{item.helper}</small>}</span></label><button aria-label={`${item.title} 삭제`} onClick={() => remove(item.id)}>삭제</button></li>)}</ul>}
-    <PartnersSection />
-  </section>
+  return (
+    <section className="panel" aria-label="출국 준비 체크리스트">
+      <PanelHead eyebrow="내 출국 준비" title="출국 준비" />
+
+      <div className="progress">
+        <div className="progress-head">
+          <div>
+            <span className="progress-label">완료 현황</span>
+            <p className="progress-count">
+              <strong>{completed}</strong>
+              <span>/ {items.length}</span>
+            </p>
+          </div>
+          <div className="progress-side">
+            <span className="progress-label">완료율</span>
+            <p className="progress-rate">
+              <strong>{completionRate}</strong>
+              <span>%</span>
+            </p>
+          </div>
+        </div>
+        <div
+          className="meter"
+          role="progressbar"
+          aria-label="출국 준비 완료율"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={completionRate}
+        >
+          <span style={{ width: `${completionRate}%` }} />
+        </div>
+        <p className="progress-meta">
+          {items.length - completed > 0 ? `남은 항목 ${items.length - completed}개` : '모든 항목을 확인했어요'}
+        </p>
+        <SourceNote>
+          출처: 일반적인 출국 준비 안내 · 기준일: 화면 열람 시점 · 이 브라우저에만 저장됩니다
+        </SourceNote>
+      </div>
+
+      <form className="add-form" onSubmit={add}>
+        <label htmlFor="new-item">준비 항목 추가</label>
+        <div className="add-row">
+          <input
+            id="new-item"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="예: 여행자보험 가입 확인"
+          />
+          <button type="submit">추가</button>
+        </div>
+        {message && <p className="form-message">{message}</p>}
+      </form>
+
+      {loading ? (
+        <div className="skeleton-list" aria-hidden="true">
+          {[1, 2, 3, 4].map((i) => (
+            <div className="skeleton" key={i} />
+          ))}
+        </div>
+      ) : items.length ? (
+        <ul className="check-list">
+          {items.map((item) => (
+            <li className="check-item" data-done={item.completed} key={item.id}>
+              <label>
+                <span className="check-box">
+                  <input type="checkbox" checked={item.completed} onChange={() => toggle(item)} />
+                  <span className="check-visual" aria-hidden="true">
+                    <CheckIcon size={14} strokeWidth={2.5} />
+                  </span>
+                </span>
+                <span className="check-text">
+                  <strong>{item.title}</strong>
+                  {item.helper && <small>{item.helper}</small>}
+                </span>
+              </label>
+              <button
+                type="button"
+                className="check-del"
+                aria-label={`${item.title} 삭제`}
+                title="삭제"
+                onClick={() => remove(item.id)}
+              >
+                <TrashIcon size={16} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="empty-card">준비 항목이 없습니다. 위에서 추가해 보세요.</div>
+      )}
+
+      <PartnersSection />
+    </section>
+  )
 }
