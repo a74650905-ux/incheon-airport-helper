@@ -18,23 +18,6 @@ type BusRecord = { area: string; busnumber: string; toawfirst: string; toawlast:
 const api = (path: string, init?: RequestInit) =>
   fetch(API_BASE + '/api/' + path.replace(/^\/+/, ''), init)
 
-export const busExamples: BusRoute[] = [
-  { number: '6001', region: '서울 명동·동대문', airportFirst: '04:30', airportLast: '20:00', t1First: '05:20', t2First: '05:00' },
-  { number: '6002', region: '서울 청량리·신설동', airportFirst: '04:00', airportLast: '20:30', t1First: '05:30', t2First: '05:10' },
-  { number: '6701', region: '서울 시청·광화문', airportFirst: '04:35', airportLast: '19:50', t1First: '05:15', t2First: '04:55' },
-]
-export const trainExamples: Train[] = [
-  { number: 'A101', type: '직행', from: '서울역', to: '인천공항2터미널', depart: '06:10', arrive: '06:53', duration: '43분' },
-  { number: 'K203', type: '일반', from: '서울역', to: '인천공항2터미널', depart: '06:00', arrive: '07:06', duration: '66분' },
-  { number: 'K215', type: '일반', from: '홍대입구', to: '인천공항1터미널', depart: '06:22', arrive: '07:14', duration: '52분' },
-]
-export const parkingExamples: Parking[] = [
-  { name: '단기 지하1층', total: 940, parked: 622, available: 318, status: '여유' },
-  { name: '단기 지하2층', total: 870, parked: 701, available: 169, status: '보통' },
-  { name: '장기 P1', total: 2840, parked: 2603, available: 237, status: '보통' },
-  { name: '주차타워', total: 1850, parked: 1772, available: 78, status: '혼잡' },
-]
-
 const asNumber = (value: string) => Number(String(value).replace(/[^0-9.-]/g, '')) || 0
 const statusFor = (available: number, total: number): Parking['status'] => {
   const rate = total ? available / total : 0
@@ -42,6 +25,39 @@ const statusFor = (available: number, total: number): Parking['status'] => {
   if (rate >= 0.1) return '보통'
   return '혼잡'
 }
+
+// 예시 데이터는 원본 앱이 쓰던 공공데이터포털 예시 행(dfp_* 테이블 16·6·5건)과 같은 값입니다.
+export const busExamples: BusRoute[] = [
+  { number: '6001', region: '서울 명동·동대문', airportFirst: '04:30', airportLast: '20:00', t1First: '05:20', t2First: '05:00' },
+  { number: '6002', region: '서울 청량리·신설동', airportFirst: '04:00', airportLast: '20:30', t1First: '05:30', t2First: '05:10' },
+  { number: '6701', region: '서울 시청·광화문', airportFirst: '04:35', airportLast: '19:50', t1First: '05:15', t2First: '04:55' },
+  { number: '6006', region: '서울 강남·잠실', airportFirst: '04:20', airportLast: '20:10', t1First: '05:10', t2First: '04:50' },
+  { number: '4100', region: '경기 수원·영통', airportFirst: '04:40', airportLast: '19:40', t1First: '05:40', t2First: '05:20' },
+  { number: '5400', region: '경기 성남·분당', airportFirst: '04:30', airportLast: '20:00', t1First: '05:35', t2First: '05:15' },
+]
+export const trainExamples: Train[] = [
+  { number: 'A101', type: '직행', from: '서울역', to: '인천공항2터미널', depart: '06:10', arrive: '06:53', duration: '43분' },
+  { number: 'K203', type: '일반', from: '서울역', to: '인천공항2터미널', depart: '06:00', arrive: '07:06', duration: '66분' },
+  { number: 'K215', type: '일반', from: '홍대입구', to: '인천공항1터미널', depart: '06:22', arrive: '07:14', duration: '52분' },
+  { number: 'A107', type: '직행', from: '서울역', to: '인천공항2터미널', depart: '06:50', arrive: '07:33', duration: '43분' },
+  { number: 'K227', type: '일반', from: '서울역', to: '인천공항2터미널', depart: '06:48', arrive: '07:55', duration: '67분' },
+]
+const parkingSeed: [string, number, number][] = [
+  // [터미널 주차장 이름, 주차중, 총면]
+  ['T1 단기 지하1층', 622, 940], ['T1 단기 지하2층', 701, 870], ['T1 단기 지하3층', 514, 760],
+  ['T1 장기 P1', 2603, 2840], ['T1 장기 P2', 1834, 2560], ['T1 장기 P3', 2210, 2620], ['T1 장기 P4', 1945, 2430],
+  ['T1 주차타워', 1772, 1850],
+  ['T2 단기 지하1층', 495, 720], ['T2 단기 지하2층', 608, 780], ['T2 단기 지상', 362, 610],
+  ['T2 장기 P1', 1768, 2360], ['T2 장기 P2', 2134, 2460], ['T2 장기 P3', 2010, 2300], ['T2 장기 P4', 1690, 2140],
+  ['T2 주차타워', 1120, 1360],
+]
+const parkingExamplesFor = (terminal: 'T1' | 'T2'): Parking[] => parkingSeed
+  .filter(([name]) => name.startsWith(terminal))
+  .map(([name, parked, total]) => {
+    const available = Math.max(0, total - parked)
+    return { name: name.replace(/^T[12]\s*/, ''), total, parked, available, status: statusFor(available, total), updatedAt: '2026-11-26 09:00' }
+  })
+export const parkingExamples: Parking[] = parkingExamplesFor('T1')
 
 export async function fetchBusRoutes(): Promise<{ data: BusRoute[]; example: boolean }> {
   if (!USE_LIVE_API) return { data: busExamples, example: true }
@@ -92,7 +108,7 @@ export async function fetchTrainSchedule(): Promise<{ data: Train[]; example: bo
 }
 
 export async function fetchParkingLots(terminal: 'T1' | 'T2'): Promise<{ data: Parking[]; example: boolean }> {
-  if (!USE_LIVE_API) return { data: parkingExamples, example: true }
+  if (!USE_LIVE_API) return { data: parkingExamplesFor(terminal), example: true }
   const response = await api('parking-passenger?limit=100&offset=0')
   if (!response.ok) throw new Error('주차 현황을 불러오지 못했습니다.')
   const payload = await response.json() as { items?: ParkingRecord[]; example?: boolean }
