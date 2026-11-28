@@ -32,19 +32,45 @@ type Load<T> = {
 // 정적 배포(GitHub Pages)에서는 서버가 없으므로 체크리스트를 브라우저 localStorage 에 저장합니다.
 // 키와 기본 항목, 중복 제거 규칙은 이전 버전과 같습니다.
 const STORAGE_KEY = 'incheon-airport-helper.checklist.v1'
+const DEFAULTS_VERSION_KEY = 'incheon-airport-helper.checklist.defaults.v2'
 const defaults: [string, string][] = [
   ['여권 유효기간 6개월 이상 확인', '입국 국가의 여권 유효기간 조건을 다시 확인합니다.'],
   ['항공권·탑승권 확인', '항공편명과 출발 터미널을 확인합니다.'],
-  ['보조배터리 기내 반입', '160Wh 이하만 가능하며 위탁수하물에는 넣을 수 없습니다.'],
+  // 2026-04-20 시행(국토교통부·ICAO 국제기준): 1인당 2개·160Wh 이하, 위탁 불가, 기내 충전·사용 금지.
+  [
+    '보조배터리 기내 휴대 (최대 2개)',
+    '1인당 2개(160Wh 이하)만 반입 가능하며, 위탁수하물·기내 충전 및 사용은 금지됩니다.',
+  ],
   ['액체류 100ml 이하 1L 비닐봉투', '국제선 보안검색 기준에 맞춰 준비합니다.'],
   ['eSIM·로밍 준비', '현지 도착 후 통신 방법을 미리 준비합니다.'],
   ['환전·해외결제 카드', '현금과 해외 사용 가능 카드를 확인합니다.'],
   ['위탁수하물 무게 확인', '항공권의 무료 수하물 허용량을 확인합니다.'],
+  // 겨울 출국 — 터미널별 코트룸·세탁소 위치와 운영시간은 출국 준비 탭 '외투 보관 위치' 참고.
+  ['외투 보관 여부 확인', '겨울 출국 시 터미널별 코트룸·세탁소 위치와 운영시간을 미리 확인합니다.'],
   ['공항 2시간 전 도착', '혼잡 시간에는 더 여유 있게 출발합니다.'],
 ]
 
 const seed = (): ChecklistItem[] =>
   defaults.map(([title, helper], index) => ({ id: index + 1, title, helper, completed: false }))
+
+// 예전 기본 항목의 제목을 바꾼 경우 — 저장된 목록에서도 같은 자리에 새 제목으로 이어 줍니다.
+const RENAMED_DEFAULTS: Record<string, string> = {
+  '보조배터리 기내 반입': '보조배터리 기내 휴대 (최대 2개)',
+}
+const defaultHelper = (title: string) => defaults.find(([name]) => name === title)?.[1] ?? ''
+
+// 새로 추가된 기본 항목을 기본 목록의 자리에 끼워 넣습니다(기존 항목·완료 표시는 그대로).
+function mergeDefaults(items: ChecklistItem[]): ChecklistItem[] {
+  const titles = new Set(items.map((item) => item.title))
+  let nextId = items.reduce((max, item) => Math.max(max, item.id), 0)
+  const next = [...items]
+  defaults.forEach(([title, helper], index) => {
+    if (titles.has(title)) return
+    next.splice(Math.min(index, next.length), 0, { id: ++nextId, title, helper, completed: false })
+    titles.add(title)
+  })
+  return next
+}
 
 // 저장된 목록을 읽고, 같은 제목이 중복 저장돼 있으면 하나만 남깁니다.
 function readStored(): ChecklistItem[] {
@@ -68,7 +94,30 @@ function readStored(): ChecklistItem[] {
         completed: Boolean(value.completed),
       })
     }
-    return items.length ? items : seed()
+    // 제목이 바뀐 기본 항목은 새 제목으로 옮기고, 같은 제목이 둘이 되면 먼저 있던 것만 남깁니다.
+    const renamedSeen = new Set<string>()
+    const merged: ChecklistItem[] = []
+    for (const item of items) {
+      const nextTitle = RENAMED_DEFAULTS[item.title]
+      const next = nextTitle ? { ...item, title: nextTitle, helper: defaultHelper(nextTitle) } : item
+      if (renamedSeen.has(next.title)) continue
+      renamedSeen.add(next.title)
+      merged.push(next)
+    }
+    // 새 기본 항목은 한 번만 합칩니다. 사용자가 나중에 직접 지운 항목을 다시 살리지 않도록 버전 표시를 남깁니다.
+    const upgraded = localStorage.getItem(DEFAULTS_VERSION_KEY) ? merged : mergeDefaults(merged)
+    const changed =
+      upgraded.length !== items.length ||
+      upgraded.some((item, i) => item.title !== items[i]?.title || item.helper !== items[i]?.helper)
+    if (changed) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(upgraded))
+        localStorage.setItem(DEFAULTS_VERSION_KEY, '1')
+      } catch {
+        /* 저장 공간이 없으면 화면에만 반영합니다. */
+      }
+    }
+    return upgraded.length ? upgraded : seed()
   } catch {
     return seed()
   }

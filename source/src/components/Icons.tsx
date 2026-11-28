@@ -139,6 +139,20 @@ export const AlertIcon = (p: IconProps) => (
   </Icon>
 )
 
+export const ShieldCheckIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3.2 5 5.8v5.6c0 4 2.9 7.4 7 8.4 4.1-1 7-4.4 7-8.4V5.8L12 3.2Z" />
+    <path d="m9 11.8 2.2 2.2 4-4.3" />
+  </Icon>
+)
+
+export const MapPinIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M19 10.4c0 4.4-4.7 8.4-6.3 9.7a1.1 1.1 0 0 1-1.4 0C9.7 18.8 5 14.8 5 10.4a7 7 0 0 1 14 0Z" />
+    <circle cx="12" cy="10.2" r="2.6" />
+  </Icon>
+)
+
 export const InfoIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="12" cy="12" r="8.5" />

@@ -1,4 +1,4 @@
-// 출국 준비 — 체크리스트(브라우저 저장)와 제휴 안내.
+// 출국 준비 — 체크리스트(브라우저 저장)와 외투 보관 위치, 제휴 안내.
 // 저장 키·추가·삭제·토글·완료율 로직은 이전 버전과 같고, 목록은 구분선이 있는 행으로 보여 줍니다.
 import { FormEvent, useState } from 'react'
 import { useApp } from '../state/appData'
@@ -113,12 +113,72 @@ export function ChecklistTab() {
       )}
 
       <SourceNote>
-        출처: 일반적인 출국 준비 안내 · 기준일: 화면 열람 시점 · 이 브라우저에만 저장됩니다
+        출처: 일반적인 출국 준비 안내 · 보조배터리 기준은 국토교통부·ICAO 국제기준(2026-04-20 시행) · 기준일:
+        화면 열람 시점 · 이 브라우저에만 저장됩니다
       </SourceNote>
+
+      <CoatroomSection />
 
       <div id="partners">
         <PartnersSection />
       </div>
+    </section>
+  )
+}
+
+/**
+ * 외투 보관 위치 — 겨울 출국 때 터미널별 코트룸·세탁소를 찾는 안내입니다.
+ * 출처: 인천국제공항 편의시설 안내(크린업에어 T1·T2 매장 위치·운영시간·전화),
+ *       대한항공 뉴스룸(2026-11-23)·아시아나항공 코트룸 안내(한진택배 접수·수령 위치, 운영 기간, 무료 기준).
+ */
+export function CoatroomSection() {
+  const { terminal } = useApp()
+
+  return (
+    <section className="coatroom" aria-labelledby="coatroom-title">
+      <h2 id="coatroom-title">외투 보관 위치</h2>
+
+      <div className="coat-list">
+        <div className="coat-term" data-active={terminal === 'T1'}>
+          <p className="coat-term-name">
+            제1여객터미널
+            {terminal === 'T1' && <span className="coat-pick">선택</span>}
+          </p>
+          <div className="coat-item">
+            <strong>크린업에어 (T1 세탁소)</strong>
+            <p>
+              지하 1층 서편 · 06:00~22:00 · 유료 ·{' '}
+              <a href="tel:0327431521">032-743-1521</a>
+            </p>
+          </div>
+        </div>
+
+        <div className="coat-term" data-active={terminal === 'T2'}>
+          <p className="coat-term-name">
+            제2여객터미널
+            {terminal === 'T2' && <span className="coat-pick">선택</span>}
+          </p>
+          <div className="coat-item">
+            <strong>한진택배 (대한항공·아시아나 무료 코트룸)</strong>
+            <p>맡기는 곳 3층 1번 게이트 옆 / 찾는 곳 1층 1번 게이트 옆 · 24시간</p>
+            <p className="coat-sub">12.1~2.28 · KE·OZ 편명 등 조건 충족 시 최장 5일 무료</p>
+          </div>
+          <div className="coat-item">
+            <strong>크린업에어 (T2 세탁소)</strong>
+            <p>
+              교통센터 동측(버스 매표구 근처) · 유료 ·{' '}
+              <a href="tel:0327431532">032-743-1532</a>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <p className="coat-note">
+        항공사 무료 코트룸은 편명·운영 기간 조건이 있으므로 이용 전 항공사·매장 안내를 확인해 주세요.
+      </p>
+      <p className="coat-source">
+        출처: 인천국제공항 편의시설 안내 · 대한항공·아시아나항공 코트룸 안내(2026-11 기준)
+      </p>
     </section>
   )
 }

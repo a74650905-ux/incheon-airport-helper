@@ -1263,12 +1263,141 @@ svg {
   color: var(--muted);
 }
 
+/* 공식 주차장 사전예약 — 요약 카드와 주차장 목록 사이의 컴팩트 액션 행 */
+.reserve-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+}
+.reserve-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.reserve-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--accent-line);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.reserve-text {
+  min-width: 0;
+}
+.reserve-text strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.reserve-text p {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.reserve-src {
+  color: #8b96a8;
+}
+.reserve-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 42px;
+}
+.reserve-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 33px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 82, 204, 0.2);
+}
+.reserve-btn:hover {
+  background: #0047b3;
+}
+.reserve-guide {
+  display: inline-flex;
+  align-items: center;
+  height: 33px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.reserve-guide:hover {
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+@media (min-width: 720px) {
+  .reserve-cta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+  }
+  .reserve-actions {
+    padding-left: 0;
+  }
+}
+
 .lot-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px 12px;
   padding: 13px 2px;
   border-bottom: 1px solid var(--line);
+}
+.lot-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+/* 위치·터미널 이동 한 줄 — 공식 주차장 안내도 기준 */
+.lot-place {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.lot-place svg {
+  flex: 0 0 auto;
+  color: #9aa5b6;
+}
+.lot-place span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .lot-main {
   display: flex;
@@ -1637,6 +1766,109 @@ svg {
   }
 }
 
+/* ── 외투 보관 위치 (출국 준비) ──────────────────────────── */
+.coatroom {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.coatroom h2 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.coat-list {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+.coat-term {
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+.coat-term[data-active='true'] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.coat-term-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text-2);
+}
+.coat-pick {
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--accent);
+  font-size: 9.5px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.coat-item {
+  margin-top: 7px;
+}
+.coat-item strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.coat-item p {
+  margin-top: 1px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.coat-item p.coat-sub {
+  color: #6a7688;
+}
+.coat-item a {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 2px;
+}
+.coat-item a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent-line);
+}
+.coat-note {
+  margin-top: 9px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.coat-source {
+  margin-top: 4px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+@media (min-width: 720px) {
+  .coat-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: start;
+  }
+  .coat-term {
+    height: 100%;
+  }
+  .coat-item strong {
+    font-size: 13px;
+  }
+  .coat-item p {
+    font-size: 12px;
+  }
+}
+
 /* ── 제휴 카드 ─────────────────────────────────────────────────────── */
 .partners {
   margin-top: 30px;
@@ -1771,6 +2003,11 @@ a.partner-card:hover {
   margin-top: 14px;
 }
 .source-note {
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.guide-note {
   font-size: 10.5px;
   line-height: 1.6;
   color: var(--muted);
