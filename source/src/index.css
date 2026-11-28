@@ -30,7 +30,7 @@
   --ink-soft: #16283f;
   --text: #1a2433;
   --text-2: #4c5a6e;
-  --muted: #6e7c8f;
+  --muted: #5e6c7e;
   --line: #e4e8ee;
   --line-2: #d6dde7;
   --canvas: #f4f6f8;
@@ -86,6 +86,8 @@ body {
   font-weight: 400;
   line-height: 1.55;
   letter-spacing: -0.005em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -568,9 +570,19 @@ svg {
 }
 
 /* ── 입력 ──────────────────────────────────────────────────────────── */
+.controls {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .controls {
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+  }
+}
 .search-field {
   position: relative;
-  margin-top: 14px;
 }
 .search-field > svg {
   position: absolute;
@@ -949,6 +961,38 @@ svg {
   background: #f1f4f8;
   color: #56657a;
 }
+@media (min-width: 900px) {
+  .timetable th {
+    padding: 12px 14px;
+    font-size: 11px;
+  }
+  .timetable td {
+    padding: 15px 14px;
+    font-size: 14px;
+  }
+  .timetable th:first-child,
+  .timetable td:first-child {
+    padding-left: 22px;
+  }
+  .timetable th:last-child,
+  .timetable td:last-child {
+    padding-right: 22px;
+  }
+  .timetable .train-no {
+    font-size: 14.5px;
+  }
+  .timetable td.time {
+    font-size: 15.5px;
+    letter-spacing: -0.01em;
+  }
+  .timetable td.duration {
+    font-size: 12.5px;
+  }
+  .timetable .type-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+}
 
 /* ── 주차장 ────────────────────────────────────────────────────────── */
 .summary {
@@ -1271,6 +1315,20 @@ svg {
 .check-item:hover {
   background: #fbfcfe;
 }
+@media (min-width: 900px) {
+  .check-item {
+    padding: 16px 20px;
+  }
+  .check-text strong {
+    font-size: 14.5px;
+  }
+  .check-text small {
+    font-size: 12px;
+  }
+  .add-row {
+    max-width: 560px;
+  }
+}
 .check-item label {
   display: flex;
   flex: 1;
@@ -1478,6 +1536,32 @@ a.partner-card:hover {
   font-size: 10.5px;
   line-height: 1.5;
   color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .partner-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .partner-card {
+    position: relative;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+  }
+  .partner-go {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+  }
+  .partner-text small {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .partner-disclosure {
+    max-width: 640px;
+  }
 }
 
 /* ── 푸터 · 상태 ───────────────────────────────────────────────────── */

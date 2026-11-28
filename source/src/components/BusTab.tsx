@@ -53,18 +53,19 @@ export function BusTab({ terminal, setTerminal }: Props) {
     <section className="panel" aria-label="공항버스 정보">
       <PanelHead eyebrow="출국 교통 안내" title="공항버스" onRefresh={load} busy={loading} />
 
-      <TerminalSwitch value={terminal} onChange={setTerminal} label="버스 도착 터미널 선택" />
-
-      <div className="search-field">
-        <SearchIcon size={18} />
-        <input
-          id="bus-search"
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="버스번호 또는 운항지역을 입력하세요"
-          aria-label="지역·노선 검색"
-        />
+      <div className="controls">
+        <TerminalSwitch value={terminal} onChange={setTerminal} label="버스 도착 터미널 선택" />
+        <div className="search-field">
+          <SearchIcon size={18} />
+          <input
+            id="bus-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="버스번호 또는 운항지역을 입력하세요"
+            aria-label="지역·노선 검색"
+          />
+        </div>
       </div>
 
       {error && <ErrorNotice onRetry={load} />}
