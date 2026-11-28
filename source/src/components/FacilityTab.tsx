@@ -161,7 +161,7 @@ export function FacilityTab() {
           onClick={() => setTerm('all')}
         >
           전체
-          <span className="chip-count">{terminalCounts.all}</span>
+          <span className="chip-count">{terminalCounts.all.toLocaleString()}</span>
         </button>
         {FACILITY_TERMINALS.map((item) => (
           <button
@@ -173,7 +173,7 @@ export function FacilityTab() {
             title={item.label}
           >
             {item.label}
-            <span className="chip-count">{terminalCounts[item.id as TerminalFilter]}</span>
+            <span className="chip-count">{terminalCounts[item.id as TerminalFilter].toLocaleString()}</span>
           </button>
         ))}
       </div>
@@ -188,7 +188,7 @@ export function FacilityTab() {
             onClick={() => setZone(item.id)}
           >
             {item.label}
-            <span className="chip-count">{zoneCounts[item.id]}</span>
+            <span className="chip-count">{zoneCounts[item.id].toLocaleString()}</span>
           </button>
         ))}
       </div>

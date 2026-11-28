@@ -211,7 +211,7 @@ svg {
     padding-right: 28px;
   }
 }
-@media (min-width: 1080px) {
+@media (min-width: 900px) {
   .wrap {
     max-width: 1040px;
   }
@@ -405,6 +405,7 @@ svg {
     font-size: 13px;
     font-weight: 600;
     letter-spacing: -0.01em;
+    white-space: nowrap;
   }
   .topnav-item svg {
     color: #8a95a8;
@@ -429,6 +430,22 @@ svg {
   .tswitch button {
     height: 28px;
     min-width: 42px;
+  }
+}
+
+/* 탭이 5개가 되면서 900~1079px 구간의 상단 메뉴가 빡빡합니다.
+   글자 줄바꿈을 막고 간격만 줄여 한 줄로 유지합니다. */
+@media (min-width: 900px) and (max-width: 1079px) {
+  .topbar-inner {
+    gap: 14px;
+  }
+  .topnav {
+    margin-left: 4px;
+  }
+  .topnav-item {
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 12.5px;
   }
 }
 
