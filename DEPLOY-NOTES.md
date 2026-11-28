@@ -101,3 +101,54 @@ Cloudflare Workers 무료 플랜으로 옮기는 작업을 준비했습니다.
 - Worker 코드 이식·검증 완료: `work/airport-build/proxy-cf-worker/` (라우트 4종·CORS·Cache API 캐시, 실제 API 호출 및 캐시 HIT/MISS 테스트 통과)
 - **배포는 보류**: dash.cloudflare.com 은 Google SSO 를 제공하지 않고, 이메일·비밀번호 가입 + 약관 동의 + 이메일 인증이 필요합니다.
 - 배포가 끝나면 `src/services/airportData.ts` 의 `API_BASE` 를 Worker 주소로 바꿔 재빌드·재배포하고 이 문서에 v4 로 기록합니다.
+
+## v4 (2026-11-28 밤) — 프록시를 Cloudflare Workers 로 이전 (완료)
+
+Vercel Hobby 의 **비상업 용도 제한**을 없애기 위해 프록시를 Cloudflare Workers 무료 플랜으로 옮겼습니다.
+무료 플랜은 하루 10만 요청·상업적 이용 허용입니다.
+
+### 새 프록시
+
+| 항목 | 값 |
+|---|---|
+| Worker 이름 | `incheon-airport-proxy` |
+| 주소 | **https://incheon-airport-proxy.incheon-airport-helper.workers.dev** |
+| Cloudflare 계정 | `a74650905@gmail.com` (Account ID `f237531a78162622da65769de1c99cdb`, 무료 플랜) |
+| workers.dev 서브도메인 | `incheon-airport-helper` |
+| 라우트 | `/api/bus` · `/api/train` · `/api/parking` · `/api/health` |
+| 인증키 | Worker Secret `DATA_GO_KR_KEY` 에만 존재 (저장소·번들·응답에 없음) |
+| 캐시 | Cache API — 버스 30분 / 철도 15분 / 주차 2분 (`x-proxy-cache: HIT|MISS`) |
+| 코드·문서 | `work/airport-build/proxy-cf-worker/` (wrangler.toml, README.md) |
+
+- 배포: `wrangler deploy` (API 토큰 `incheon-airport-proxy deploy`, 만료 2027-11-28, 권한 All accounts + Workers Scripts/Pages/KV/R2 Edit 등).
+  토큰·계정 비밀번호 파일은 `work/airport-build/proxy-cf-worker/.cf_api_token`·`.cf_password`(chmod 600, `.gitignore` 처리)에 보관.
+- 새 workers.dev 서브도메인은 등록 직후 1~2분간 TLS 인증서가 준비되지 않아 `ERR_SSL_VERSION_OR_CIPHER_MISMATCH` 가 납니다. 잠시 뒤 정상.
+
+### 배포 후 실호출 검증 (2026-11-28 23:50 KST)
+
+| 경로 | 상태 | 데이터 | 캐시 |
+|---|---|---|---|
+| `/api/health` | 200 | `hasKey: true` | — |
+| `/api/bus` | 200 | 184행 | 1차 MISS(1.2s) → 2차 HIT(69ms) |
+| `/api/train` | 200 | 373행(2터미널 340행) | 1차 MISS(1.7s) → 2차 HIT(59ms) |
+| `/api/parking` | 200 | 19곳 | 1차 MISS(0.55s) → 2차 HIT(51ms) |
+| `/api/bus?area=9` | 400 | `area 는 1~7…` | — |
+| `/api/train?stn=99` | 400 | `stn 은 3자리…` | — |
+| `/api/nope` | 404 | `알 수 없는 경로입니다.` | — |
+| OPTIONS | 204 | 프리플라이트 | — |
+| POST | 405 | `GET 만 지원합니다.` | — |
+
+- CORS: `Origin: https://a74650905-ux.github.io` → `Access-Control-Allow-Origin` 부여, `Origin: https://example.com`·오리진 없음 → 미부여(확인).
+- 검증 스크립트: `work/airport-build/proxy-cf-worker/test/edge-check.py`
+  (이 작업 환경의 `curl` 은 샌드박스 포워드 프록시가 workers.dev 로의 TLS 를 막아 실패해서, 파이썬 표준 라이브러리 HTTPS 로 호출합니다.)
+
+### 프론트 변경
+
+- `source/src/services/airportData.ts`: `API_BASE` → `https://incheon-airport-proxy.incheon-airport-helper.workers.dev` (Vercel 주소 제거, 주석도 Worker 기준으로 수정)
+- 재빌드 → 루트 `index.html`·`assets/` 반영 → 커밋·푸시 (`231e154`). 인증키·토큰이 번들에 없는 것 확인.
+- 롤백용으로 Vercel 프로젝트(`incheon-airport-proxy.vercel.app`)는 그대로 두었습니다. 삭제는 승희 님 결정.
+
+### 남은 정리 고안
+
+- `assets/` 에 이전 빌드 JS 가 여러 개 쌓여 있습니다(HTML 10분 캐시 대응으로 남겨 둔 것). 정리는 다음에 한 번에.
+- 승희 님이 원하시면 Cloudflare 계정 비밀번호를 vault 로그인 카드에 넣어 두면 이후 자동 로그인이 됩니다(현재는 아이디만 등록).
