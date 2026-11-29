@@ -1,7 +1,7 @@
 // 공항철도 — 가까운 15편부터 보여 주고 '전체 보기'로 펼칩니다.
 import { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../i18n'
-import { kstNowKey } from '../services/airportData'
+import { kstNowKey, trainHeadway } from '../services/airportData'
 import { useApp, useNow } from '../state/appData'
 import type { DataState } from '../state/appData'
 import { BookingLinks } from './BookingLinks'
@@ -47,6 +47,18 @@ export function TrainTab() {
   const dateLabel = /^\d{8}$/.test(train.drvDt)
     ? `${train.drvDt.slice(0, 4)}.${train.drvDt.slice(4, 6)}.${train.drvDt.slice(6, 8)}`
     : t('train.today')
+
+  // 배차 간격 — 일반·직행을 따로 계산합니다. 지금 이후 출발 편이 없으면 오늘 마지막 편 기준으로 안내합니다.
+  const headway = useMemo(() => {
+    if (train.state === 'loading') return null
+    const nowKey = kstNowKey()
+    return {
+      commuter: trainHeadway(train.data, '일반', nowKey),
+      express: trainHeadway(train.data, '직행', nowKey),
+    }
+  }, [train.data, train.state, now])
+
+  const headwayLive = Boolean(headway?.commuter?.live || headway?.express?.live)
 
   const typeLabel = (type: string) => (type === '직행' ? t('train.express') : t('train.commuter'))
 
@@ -103,6 +115,27 @@ export function TrainTab() {
       </div>
 
       {train.state === 'error' && <ErrorNotice onRetry={train.reload} />}
+
+      {(headway?.commuter || headway?.express) && (
+        <div className="headway" role="group" aria-label={t('train.headwayAria')}>
+          <span className="headway-label">{t('train.headway')}</span>
+          {headway.commuter && (
+            <span className="headway-item">
+              <em>{t('train.commuter')}</em>
+              <strong>{t('train.headwayOne', { n: headway.commuter.minutes })}</strong>
+            </span>
+          )}
+          {headway.express && (
+            <span className="headway-item">
+              <em>{t('train.express')}</em>
+              <strong>{t('train.headwayOne', { n: headway.express.minutes })}</strong>
+            </span>
+          )}
+          <span className="headway-note">
+            {headwayLive ? t('train.headwayLive') : t('train.headwayAll')} · {t('train.headwayNote')}
+          </span>
+        </div>
+      )}
 
       {train.state === 'loading' ? (
         <Skeleton rows={5} />

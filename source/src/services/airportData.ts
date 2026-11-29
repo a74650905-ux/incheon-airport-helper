@@ -8,7 +8,24 @@
 const API_BASE = 'https://incheon-airport-proxy.incheon-airport-helper.workers.dev'
 const USE_LIVE_API = true
 
-export type BusRoute = { number: string; region: string; airportFirst: string; airportLast: string; t1First: string; t2First: string; fare?: string; busClass?: string }
+// 터미널별 출발 시간표 — 공공데이터 `t1wdayt`(평일)·`t1wt`(주말·공휴일) 같은 필드를
+// '자정 기준 분' 숫자 배열로 바꿔 담습니다. 화면에서 시각으로 다시 그립니다.
+// 값이 비었거나 시간표라고 보기 어려우면(예: `0000, 0000`) 빈 배열입니다.
+export type BusTimetable = { weekday: number[]; weekend: number[] }
+// 터미널1·터미널2 각각의 출발 시간표
+// (행에 보이는 첫차는 '공항으로 오는' 시각이고, 이 시간표는 터미널에서 '나가는' 출발 시각입니다.)
+export type BusRoute = {
+  number: string
+  region: string
+  airportFirst: string
+  airportLast: string
+  t1First: string
+  t2First: string
+  fare?: string
+  busClass?: string
+  t1: BusTimetable
+  t2: BusTimetable
+}
 export type Train = { number: string; type: '일반' | '직행'; from: string; to: string; depart: string; arrive: string; duration: string; departAt: number }
 export type Parking = { name: string; total: number; parked: number; available: number; status: '여유' | '보통' | '혼잡' | '미운영'; updatedAt?: string }
 // 여객터미널 시설 — 터미널(terminalid)은 P01 제1터미널 / P02 탑승동 / P03 제2터미널입니다.
@@ -38,7 +55,24 @@ export type Facility = {
 
 type LiveMeta = { fetchedAt?: string; drvDt?: string }
 
-type BusRecord = { area?: string; busnumber?: string; toawfirst?: string; toawlast?: string; t1endfirst?: string; t1endlast?: string; t2endfirst?: string; t2endlast?: string; adultfare?: string; busclass?: string; cpname?: string }
+type BusRecord = {
+  area?: string
+  busnumber?: string
+  toawfirst?: string
+  toawlast?: string
+  t1endfirst?: string
+  t1endlast?: string
+  t2endfirst?: string
+  t2endlast?: string
+  adultfare?: string
+  busclass?: string
+  cpname?: string
+  // 터미널별 출발 시간표(평일 · 주말/공휴일) — '0510, 0540, …' 처럼 쉼표로 구분된 4자리 시각
+  t1wdayt?: string | null
+  t1wt?: string | null
+  t2wdayt?: string | null
+  t2wt?: string | null
+}
 type TrainRecord = { drvDt?: string; trnNo?: string; trnClsfNm?: string; stnCd?: string; stopDvsnCd?: string; planDptrDttm?: string; planArrvDttm?: string }
 type ParkingRecord = { floor?: string; parking?: string; parkingarea?: string; datetm?: string }
 type FacilityRecord = {
@@ -123,6 +157,59 @@ export const hoursLabel = (raw?: string) => {
 }
 
 const pad2 = (value: string) => value.padStart(2, '0')
+// ── 버스 출발 시간표 파싱 ────────────────────────────────────────────────
+// 원본은 '0510, 0540, 0720' 처럼 쉼표로 구분된 4자리 시각입니다. 184개 노선 전체를 확인한 결과
+// 구분자는 쉼표뿐이고 값은 모두 4자리 숫자지만, '2400'·'2420'처럼 자정을 넘긴 시각이 14곳에 있습니다.
+// 그래서 시각을 '자정 기준 분'으로 바꿔 두고, 24시 이상 값은 1440을 더한 큰 수로 남겨 정렬이 어긋나지 않게 합니다.
+// '0000, 0000'(운행 정보 없음)이나 '0440, 0440'처럼 값이 하나뿐인 행은 시간표로 쓰지 않습니다.
+const parseTimetable = (raw?: string | null): number[] => {
+  if (!raw) return []
+  const minutes: number[] = []
+  for (const part of raw.split(',')) {
+    const digits = part.trim()
+    if (!/^\d{4}$/.test(digits)) continue
+    const hour = Number(digits.slice(0, 2))
+    const minute = Number(digits.slice(2, 4))
+    // 시는 24~29(자정 넘김)까지 실제로 쓰이고, 분은 60 미만이어야 합니다.
+    if (hour > 30 || minute > 59) continue
+    minutes.push(hour * 60 + minute)
+  }
+  const unique = Array.from(new Set(minutes)).sort((a, b) => a - b)
+  return unique.length >= 2 ? unique : []
+}
+
+/** '자정 기준 분' → 화면용 'HH:MM'. 자정을 넘긴 시각은 00:00~04:59 로 돌려 표기합니다. */
+export const busTimeLabel = (minutes: number) => {
+  const value = ((minutes % 1440) + 1440) % 1440
+  return `${pad2(String(Math.floor(value / 60)))}:${pad2(String(value % 60))}`
+}
+
+/** 자정을 넘겨 출발하는 시각이 있는지 — 화면에 안내 문구를 붙일 때 씁니다. */
+export const hasAfterMidnight = (times: number[]) => times.some((value) => value >= 1440)
+
+/** 시간표가 화면에 보일 만큼 있는지(자정 이후 1~2회만 있는 노선은 '일부 시각'으로 안내). */
+export const hasTimetable = (table: BusTimetable) => table.weekday.length > 0 || table.weekend.length > 0
+
+/** 두 시간표가 같은지 — 평일과 주말이 같으면 같은 목록을 두 번 그리지 않습니다. */
+export const sameTimetable = (table: BusTimetable) =>
+  table.weekday.length > 0 &&
+  table.weekday.length === table.weekend.length &&
+  table.weekday.every((value, i) => value === table.weekend[i])
+
+// 배차 간격 추정 — 4회 이상이고 3개 이상의 간격이 90분 이내일 때만 값을 냅니다.
+// (하루 몇 번 다니는 시외 노선의 '약 3시간 간격' 같은 숫자를 만들지 않기 위해서입니다.)
+export function busHeadway(times: number[]): number | null {
+  if (times.length < 4) return null
+  const gaps = times
+    .slice(1)
+    .map((value, i) => value - times[i])
+    .filter((gap) => gap > 0 && gap <= 90)
+    .sort((a, b) => a - b)
+  if (gaps.length < 3) return null
+  const median = gaps[Math.floor(gaps.length / 2)]
+  return median <= 60 ? median : null
+}
+
 // '0450' → '04:50'
 const hhmm = (value?: string) => {
   const digits = String(value ?? '').replace(/[^0-9]/g, '')
@@ -147,13 +234,15 @@ const prettyStamp = (value?: string) => {
 }
 
 // 프록시가 실패했을 때만 쓰는 예시 데이터입니다. 화면에는 '※ 예시 데이터' 로 표시됩니다.
+// 예시 데이터에는 시간표를 넣지 않습니다 — 실제 값이 아닌 시각을 시간표처럼 보여 주지 않기 위해서입니다.
+const noTimes: BusTimetable = { weekday: [], weekend: [] }
 export const busExamples: BusRoute[] = [
-  { number: '6001', region: '서울 명동·동대문', airportFirst: '04:30', airportLast: '20:00', t1First: '05:20', t2First: '05:00' },
-  { number: '6002', region: '서울 청량리·신설동', airportFirst: '04:00', airportLast: '20:30', t1First: '05:30', t2First: '05:10' },
-  { number: '6701', region: '서울 시청·광화문', airportFirst: '04:35', airportLast: '19:50', t1First: '05:15', t2First: '04:55' },
-  { number: '6006', region: '서울 강남·잠실', airportFirst: '04:20', airportLast: '20:10', t1First: '05:10', t2First: '04:50' },
-  { number: '4100', region: '경기 수원·영통', airportFirst: '04:40', airportLast: '19:40', t1First: '05:40', t2First: '05:20' },
-  { number: '5400', region: '경기 성남·분당', airportFirst: '04:30', airportLast: '20:00', t1First: '05:35', t2First: '05:15' },
+  { number: '6001', region: '서울 명동·동대문', airportFirst: '04:30', airportLast: '20:00', t1First: '05:20', t2First: '05:00', t1: noTimes, t2: noTimes },
+  { number: '6002', region: '서울 청량리·신설동', airportFirst: '04:00', airportLast: '20:30', t1First: '05:30', t2First: '05:10', t1: noTimes, t2: noTimes },
+  { number: '6701', region: '서울 시청·광화문', airportFirst: '04:35', airportLast: '19:50', t1First: '05:15', t2First: '04:55', t1: noTimes, t2: noTimes },
+  { number: '6006', region: '서울 강남·잠실', airportFirst: '04:20', airportLast: '20:10', t1First: '05:10', t2First: '04:50', t1: noTimes, t2: noTimes },
+  { number: '4100', region: '경기 수원·영통', airportFirst: '04:40', airportLast: '19:40', t1First: '05:40', t2First: '05:20', t1: noTimes, t2: noTimes },
+  { number: '5400', region: '경기 성남·분당', airportFirst: '04:30', airportLast: '20:00', t1First: '05:35', t2First: '05:15', t1: noTimes, t2: noTimes },
 ]
 // 앱의 시각 비교는 '한국 시간 벽시계를 UTC 로 옮긴 값' 하나로 맞춥니다.
 // (stamp14 도 같은 규칙으로 만든 절대 시각이라 서로 비교할 수 있습니다.)
@@ -216,6 +305,8 @@ export async function fetchBusRoutes(): Promise<{ data: BusRoute[]; example: boo
         fare: fares.length === 0 ? '' : fares.length === 1 ? fares[0].toLocaleString() : Math.min(...fares).toLocaleString() + '~' + Math.max(...fares).toLocaleString(),
         busClass: item.busclass ?? '',
         areaName,
+        t1: { weekday: parseTimetable(item.t1wdayt), weekend: parseTimetable(item.t1wt) },
+        t2: { weekday: parseTimetable(item.t2wdayt), weekend: parseTimetable(item.t2wt) },
       }
     })
     // busnumber 가 비어 있는 행은 노선을 식별할 수 없어 제외합니다.
@@ -264,6 +355,29 @@ export async function fetchTrainSchedule(): Promise<{ data: Train[]; example: bo
     .sort((a, b) => a.departAt - b.departAt)
 
   return { data: data.length ? data : trainExamples, example: data.length === 0, meta: { fetchedAt: payload.fetchedAt, drvDt: payload.drvDt } }
+}
+
+// ── 공항철도 배차 간격 추정 ──────────────────────────────────────────
+// 서울역 출발 시각(departAt)만으로 같은 종류 열차끼리의 간격을 계산합니다.
+//   · 지금 이후 출발이 2편 이상이면 그 앞쪽 5편의 간격으로 '지금 시간대' 간격을 냅니다.
+//   · 오늘 운행이 끝났으면 마지막 5편의 간격으로 대신하고, 그 사실을 화면에 밝힙니다.
+// 2시간을 넘는 간격(운행 공백·자정 넘김)은 평균에서 뺍니다.
+export type TrainHeadway = { minutes: number; live: boolean }
+export function trainHeadway(trains: Train[], type: Train['type'], nowMs: number): TrainHeadway | null {
+  const departures = trains
+    .filter((item) => item.type === type && item.departAt > 0)
+    .map((item) => item.departAt)
+    .sort((a, b) => a - b)
+  const upcoming = departures.filter((at) => at >= nowMs)
+  const live = upcoming.length >= 2
+  const window = live ? upcoming.slice(0, 5) : departures.slice(-5)
+  const gaps = window
+    .slice(1)
+    .map((at, i) => Math.round((at - window[i]) / 60000))
+    .filter((gap) => gap > 0 && gap <= 120)
+  if (!gaps.length) return null
+  gaps.sort((a, b) => a - b)
+  return { minutes: gaps[Math.floor(gaps.length / 2)], live }
 }
 
 export async function fetchFacilities(): Promise<{

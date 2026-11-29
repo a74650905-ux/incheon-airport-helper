@@ -1,12 +1,20 @@
 // 공항버스 — 지역 칩 필터 + 한 줄 리스트.
 // 177개 노선을 똑같은 카드 상자에 가두지 않고, 구분선으로 나뉜 행으로 촘촘하게 보여 줍니다.
+// 행을 누르면 그 노선의 터미널별 출발 시간표(평일·주말/공휴일)가 아래로 펼쳐집니다.
 import { useMemo, useState } from 'react'
 import { useI18n } from '../i18n'
-import { BusRoute } from '../services/airportData'
+import {
+  BusRoute,
+  busHeadway,
+  busTimeLabel,
+  hasAfterMidnight,
+  hasTimetable,
+  sameTimetable,
+} from '../services/airportData'
 import { useApp } from '../state/appData'
 import type { DataState } from '../state/appData'
 import { BookingLinks } from './BookingLinks'
-import { ArrowUpRightIcon, BusIcon, SearchIcon } from './Icons'
+import { ArrowUpRightIcon, BusIcon, ChevronRightIcon, SearchIcon } from './Icons'
 import { EmptyState, ErrorNotice, PanelHead, Skeleton, SourceNote } from './ui'
 
 type BucketId = '전체' | '서울' | '경기' | '인천' | '지방' | '심야'
@@ -40,11 +48,15 @@ const STATUS: Record<DataState, string> = {
   error: 'common.error',
 }
 
+const rowKey = (route: BusRoute) => `${route.number}|${route.region}`
+
 export function BusTab() {
   const { bus, terminal } = useApp()
   const { t, number, lang } = useI18n()
   const [query, setQuery] = useState('')
   const [bucket, setBucket] = useState<BucketId>('전체')
+  // 한 번에 한 노선만 펼칩니다 — 177개 목록에서 여러 개가 동시에 열리면 위치를 잃기 쉽습니다.
+  const [openKey, setOpenKey] = useState<string | null>(null)
 
   const counts = useMemo(() => {
     const base: Record<BucketId, number> = { 전체: bus.data.length, 서울: 0, 경기: 0, 인천: 0, 지방: 0, 심야: 0 }
@@ -69,6 +81,71 @@ export function BusTab() {
       {bus.fetchedAt && ` · ${t('bus.atTime', { time: bus.fetchedAt.slice(0, 16) })}`}
     </>
   )
+
+  // 선택한 터미널의 시간표 — 평일 시간표가 없으면 주말 것을 대신 씁니다.
+  const timetableOf = (route: BusRoute) => {
+    const table = terminal === 'T1' ? route.t1 : route.t2
+    return { table, other: terminal === 'T1' ? route.t2 : route.t1 }
+  }
+
+  const hintOf = (route: BusRoute) => {
+    const { table } = timetableOf(route)
+    const times = table.weekday.length ? table.weekday : table.weekend
+    if (!times.length) return t('bus.noTimesShort')
+    const headway = busHeadway(times)
+    return headway ? t('bus.every', { n: headway }) : t('bus.runCount', { n: times.length })
+  }
+
+  const timeList = (times: number[], route: string, kind: string) => (
+    <span className="bus-time-list" role="list" aria-label={`${route} ${kind}`}>
+      {times.map((minutes) => (
+        <span className="bus-time" role="listitem" key={minutes}>
+          {busTimeLabel(minutes)}
+          {minutes >= 1440 && <sup>*</sup>}
+        </span>
+      ))}
+    </span>
+  )
+
+  const detail = (route: BusRoute) => {
+    const { table, other } = timetableOf(route)
+    const terminalLabel = terminal === 'T1' ? t('common.terminal1') : t('common.terminal2')
+    if (!hasTimetable(table)) {
+      // 이 터미널에 운행 정보가 아예 없는 노선(예: 1터미널만 다니는 노선)은 다른 터미널로 안내합니다.
+      return (
+        <p className="bus-times-empty">
+          {hasTimetable(other)
+            ? t('bus.otherTerminal', { terminal: terminal === 'T1' ? t('common.terminal2') : t('common.terminal1') })
+            : t('bus.noTimes')}
+        </p>
+      )
+    }
+    const weekday = table.weekday.length ? table.weekday : table.weekend
+    const weekend = table.weekend.length ? table.weekend : table.weekday
+    const same = sameTimetable(table)
+    const partial = Math.min(weekday.length, weekend.length) <= 2
+    const midnight = hasAfterMidnight(weekday) || hasAfterMidnight(weekend)
+    return (
+      <div className="bus-times">
+        <p className="bus-times-lead">{t('bus.timesLead', { terminal: terminalLabel, n: number(weekday.length) })}</p>
+        <div className="bus-times-row">
+          <span className="bus-times-label">{t('bus.weekday')}</span>
+          {timeList(weekday, route.number, t('bus.weekday'))}
+        </div>
+        <div className="bus-times-row">
+          <span className="bus-times-label">{t('bus.weekend')}</span>
+          {same ? (
+            <span className="bus-times-same">{t('bus.sameTimes')}</span>
+          ) : (
+            timeList(weekend, route.number, t('bus.weekend'))
+          )}
+        </div>
+        {partial && <p className="bus-times-note">{t('bus.partialTimes')}</p>}
+        {midnight && <p className="bus-times-note">{t('bus.afterMidnight')}</p>}
+        <p className="bus-times-note">{t('bus.timesNote')}</p>
+      </div>
+    )
+  }
 
   return (
     <section className="panel" id="panel-top" aria-label={t('bus.aria')}>
@@ -139,29 +216,63 @@ export function BusTab() {
             <span>{t('bus.listHeadRoute')}</span>
             <span>{t('bus.listHeadFirst')}</span>
           </div>
-          {rows.map((route, index) => (
-            <article className="bus-row" key={`${route.number}-${route.region}-${index}`}>
-              <div className="bus-no">{route.number}</div>
-              <div className="bus-body">
-                <h3>{route.region}</h3>
-                <p>
-                  {t('bus.toAirport', { first: route.airportFirst, last: route.airportLast })}
-                  {route.busClass && ` · ${route.busClass}`}
-                  {route.fare && ` · ${lang === 'en' ? '₩' : ''}${route.fare}${lang === 'ko' ? '원' : ''}`}
-                </p>
-              </div>
-              <div className="bus-terminals">
-                <span data-on={terminal === 'T1'}>
-                  <em>T1</em>
-                  {route.t1First}
+          {rows.map((route) => {
+            const key = rowKey(route)
+            const open = openKey === key
+            const available = hasTimetable(route.t1) || hasTimetable(route.t2)
+            const detailId = `bus-times-${key.replace(/[^0-9A-Za-z가-힣]/g, '')}`
+            const head = (
+              <>
+                <span className="bus-no">{route.number}</span>
+                <span className="bus-body">
+                  <span className="bus-name">{route.region}</span>
+                  <span className="bus-meta">
+                    {t('bus.toAirport', { first: route.airportFirst, last: route.airportLast })}
+                    {route.busClass && ` · ${route.busClass}`}
+                    {route.fare && ` · ${lang === 'en' ? '₩' : ''}${route.fare}${lang === 'ko' ? '원' : ''}`}
+                  </span>
+                  <span className="bus-hint">{hintOf(route)}</span>
                 </span>
-                <span data-on={terminal === 'T2'}>
-                  <em>T2</em>
-                  {route.t2First}
+                <span className="bus-terminals">
+                  <span data-on={terminal === 'T1'}>
+                    <em>T1</em>
+                    {route.t1First}
+                  </span>
+                  <span data-on={terminal === 'T2'}>
+                    <em>T2</em>
+                    {route.t2First}
+                  </span>
                 </span>
-              </div>
-            </article>
-          ))}
+              </>
+            )
+            return (
+              <article className="bus-row" key={key} data-open={open ? 'true' : undefined}>
+                {available ? (
+                  <button
+                    type="button"
+                    className="bus-row-head tap"
+                    aria-expanded={open}
+                    aria-controls={detailId}
+                    aria-label={`${route.number} ${route.region} ${open ? t('bus.collapse') : t('bus.expand')}`}
+                    onClick={() => setOpenKey(open ? null : key)}
+                  >
+                    {head}
+                    <ChevronRightIcon size={14} className="bus-row-chevron" />
+                  </button>
+                ) : (
+                  // 시간표가 없는 노선은 누를 수 있게 하지 않고, 그 사실을 행에 적어 둡니다.
+                  <div className="bus-row-head" data-static="true">
+                    {head}
+                  </div>
+                )}
+                {open && available && (
+                  <div className="bus-detail" id={detailId} role="region" aria-label={t('bus.timesAria', { route: route.number })}>
+                    {detail(route)}
+                  </div>
+                )}
+              </article>
+            )
+          })}
         </div>
       ) : (
         <EmptyState>{t('bus.empty')}</EmptyState>
