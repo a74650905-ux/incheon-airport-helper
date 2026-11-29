@@ -6,6 +6,9 @@ import { useI18n } from '../i18n'
 import {
   BusRoute,
   busHeadway,
+  busOperators,
+  busRideBoards,
+  busStops,
   busTimeLabel,
   hasAfterMidnight,
   hasTimetable,
@@ -14,7 +17,7 @@ import {
 import { useApp } from '../state/appData'
 import type { DataState } from '../state/appData'
 import { BookingLinks } from './BookingLinks'
-import { ArrowUpRightIcon, BusIcon, ChevronRightIcon, SearchIcon } from './Icons'
+import { ArrowUpRightIcon, BusIcon, ChevronRightIcon, PhoneIcon, SearchIcon } from './Icons'
 import { EmptyState, ErrorNotice, PanelHead, Skeleton, SourceNote } from './ui'
 
 type BucketId = '전체' | '서울' | '경기' | '인천' | '지방' | '심야'
@@ -50,6 +53,10 @@ const STATUS: Record<DataState, string> = {
 
 const rowKey = (route: BusRoute) => `${route.number}|${route.region}`
 
+// 경유 정류장은 가장 긴 노선이 50곳이라 전부 펼치면 시간표보다 길어집니다.
+// 처음 8곳만 보이고 나머지는 'N곳 더 보기'로 펼칩니다.
+const STOP_PREVIEW = 8
+
 export function BusTab() {
   const { bus, terminal } = useApp()
   const { t, number, lang } = useI18n()
@@ -57,6 +64,8 @@ export function BusTab() {
   const [bucket, setBucket] = useState<BucketId>('전체')
   // 한 번에 한 노선만 펼칩니다 — 177개 목록에서 여러 개가 동시에 열리면 위치를 잃기 쉽습니다.
   const [openKey, setOpenKey] = useState<string | null>(null)
+  // 경유 정류장을 전부 펼친 노선 — 노선을 바꾸면 다시 접힌 상태로 시작합니다.
+  const [stopsOpenKey, setStopsOpenKey] = useState<string | null>(null)
 
   const counts = useMemo(() => {
     const base: Record<BucketId, number> = { 전체: bus.data.length, 서울: 0, 경기: 0, 인천: 0, 지방: 0, 심야: 0 }
@@ -113,17 +122,120 @@ export function BusTab() {
     </span>
   )
 
+  // 펼친 상세 영역 맨 위 — 선택한 터미널 기준 승차 위치 · 경유 정류장 · 운수사.
+  // 값이 비어 있는 항목은 지어내지 않고 '미제공'으로 적습니다.
+  const facts = (route: BusRoute) => {
+    const boards = busRideBoards(terminal === 'T1' ? route.t1Ride : route.t2Ride)
+    const stops = busStops(route.routeInfo)
+    const operators = busOperators(route.operator)
+    const showAllStops = stopsOpenKey === openKey
+    const visibleStops = showAllStops ? stops : stops.slice(0, STOP_PREVIEW)
+    const hiddenStops = stops.length - visibleStops.length
+    return (
+      <div className="bus-facts">
+        <div className="bus-fact">
+          <span className="bus-fact-label">
+            {t('bus.boarding')}
+            <em>{terminal}</em>
+          </span>
+          <span className="bus-fact-value">
+            {boards.length ? (
+              boards.map((board) => (
+                <span className="bus-ride" key={`${board.floor}-${board.gates.join('')}`}>
+                  {board.floor && <span className="bus-ride-floor">{board.floor}</span>}
+                  <span className="bus-ride-gates">{board.gates.join(', ')}</span>
+                </span>
+              ))
+            ) : (
+              <span className="bus-fact-none">{t('bus.notProvided')}</span>
+            )}
+          </span>
+        </div>
+
+        <div className="bus-fact">
+          <span className="bus-fact-label">{t('bus.routeStops')}</span>
+          <span className="bus-fact-value">
+            {stops.length ? (
+              <span className="bus-stops">
+                {visibleStops.map((stop, i) => (
+                  <span className="bus-stop" key={`${i}-${stop}`}>
+                    {i > 0 && (
+                      <span className="bus-stop-arrow" aria-hidden="true">
+                        →
+                      </span>
+                    )}
+                    {stop}{' '}
+                  </span>
+                ))}
+                {hiddenStops > 0 && (
+                  <button
+                    type="button"
+                    className="bus-stops-more tap"
+                    aria-expanded={showAllStops}
+                    onClick={() => setStopsOpenKey(showAllStops ? null : openKey)}
+                  >
+                    {t('bus.stopsMore', { n: hiddenStops })}
+                  </button>
+                )}
+                {showAllStops && (
+                  <button
+                    type="button"
+                    className="bus-stops-more tap"
+                    onClick={() => setStopsOpenKey(null)}
+                  >
+                    {t('bus.stopsCollapse')}
+                  </button>
+                )}
+              </span>
+            ) : (
+              <span className="bus-fact-none">{t('bus.notProvided')}</span>
+            )}
+          </span>
+        </div>
+
+        <div className="bus-fact">
+          <span className="bus-fact-label">{t('bus.operator')}</span>
+          <span className="bus-fact-value">
+            {operators.length ? (
+              operators.map((operator) => (
+                <span className="bus-operator" key={`${operator.name}-${operator.tel}`}>
+                  {operator.name}
+                  {operator.tel && operator.dial && (
+                    <a
+                      className="bus-operator-tel"
+                      href={`tel:${operator.dial}`}
+                      aria-label={t('bus.callOperator', { name: operator.name, tel: operator.tel })}
+                    >
+                      <PhoneIcon size={11} />
+                      {operator.tel}
+                    </a>
+                  )}
+                  {operator.tel && !operator.dial && <span className="bus-operator-tel">{operator.tel}</span>}
+                </span>
+              ))
+            ) : (
+              <span className="bus-fact-none">{t('bus.notProvided')}</span>
+            )}
+          </span>
+        </div>
+      </div>
+    )
+  }
+
   const detail = (route: BusRoute) => {
     const { table, other } = timetableOf(route)
     const terminalLabel = terminal === 'T1' ? t('common.terminal1') : t('common.terminal2')
     if (!hasTimetable(table)) {
       // 이 터미널에 운행 정보가 아예 없는 노선(예: 1터미널만 다니는 노선)은 다른 터미널로 안내합니다.
       return (
-        <p className="bus-times-empty">
-          {hasTimetable(other)
-            ? t('bus.otherTerminal', { terminal: terminal === 'T1' ? t('common.terminal2') : t('common.terminal1') })
-            : t('bus.noTimes')}
-        </p>
+        <>
+          {facts(route)}
+          <p className="bus-times-empty">
+            {hasTimetable(other)
+              ? t('bus.otherTerminal', { terminal: terminal === 'T1' ? t('common.terminal2') : t('common.terminal1') })
+              : t('bus.noTimes')}
+          </p>
+        </>
       )
     }
     const weekday = table.weekday.length ? table.weekday : table.weekend
@@ -133,6 +245,7 @@ export function BusTab() {
     const midnight = hasAfterMidnight(weekday) || hasAfterMidnight(weekend)
     return (
       <div className="bus-times">
+        {facts(route)}
         <p className="bus-times-lead">{t('bus.timesLead', { terminal: terminalLabel, n: number(weekday.length) })}</p>
         <div className="bus-times-row">
           <span className="bus-times-label">{t('bus.weekday')}</span>

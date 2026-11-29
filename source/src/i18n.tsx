@@ -114,10 +114,19 @@ const STRINGS: Record<string, Pair> = {
   'bus.partialShort': ['일부 시각만', 'partial times'],
   'bus.afterMidnight': ['* 표시된 시각은 자정 이후(다음 날) 출발입니다.', '* Departs after midnight (next day).'],
   'bus.timesNote': ['공공데이터에 등록된 출발 시각입니다. 도로 상황·노선 사정에 따라 달라질 수 있으니 예매처에서 한 번 더 확인하세요.', 'Departure times as listed in the open data. Times may change with traffic and route conditions — check with the operator before you travel.'],
-  'bus.timesAria': ['{route} 노선 출발 시간표', 'Departure timetable for route {route}'],
+  'bus.timesAria': ['{route} 노선 승차 위치·경유 정류장·운수사·출발 시간표', 'Route {route}: boarding, stops, operator and departures'],
   'bus.expand': ['시간표 보기', 'Show timetable'],
   'bus.collapse': ['시간표 접기', 'Hide timetable'],
   'bus.closeDetail': ['접기', 'Collapse'],
+
+  // 펼친 상세 상단 — 승차 위치·경유 정류장·운수사
+  'bus.boarding': ['승차 위치', 'Boarding'],
+  'bus.routeStops': ['경유 정류장', 'Route stops'],
+  'bus.operator': ['운수사', 'Operator'],
+  'bus.notProvided': ['미제공', 'Not provided'],
+  'bus.stopsMore': ['{n}곳 더 보기', 'Show {n} more'],
+  'bus.stopsCollapse': ['정류장 접기', 'Hide stops'],
+  'bus.callOperator': ['{name} {tel} 전화 걸기', 'Call {name} at {tel}'],
 
   // ── 예매 바로가기 ───────────────────────────────────────────────────
   'book.title': ['예매 바로가기', 'Book a seat'],

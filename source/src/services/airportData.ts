@@ -25,6 +25,14 @@ export type BusRoute = {
   busClass?: string
   t1: BusTimetable
   t2: BusTimetable
+  // 공항 안 승차 위치 원본(예: '1F : 7A' · 'B1F : 22, 21' · 여러 층이면 '3F : 7G, 7| 1F : 2B').
+  // 화면에서는 busRideBoards() 로 층별로 나눠 보여 줍니다.
+  t1Ride?: string
+  t2Ride?: string
+  // 경유 정류장 전체 문자열 — 공항에서 시내 방향 순서입니다.
+  routeInfo?: string
+  // 운수사와 전화번호(예: '한국도심공항(02-551-0077~8)'). 여러 곳이면 ', ' 로 이어 옵니다.
+  operator?: string
 }
 export type Train = { number: string; type: '일반' | '직행'; from: string; to: string; depart: string; arrive: string; duration: string; departAt: number }
 export type Parking = { name: string; total: number; parked: number; available: number; status: '여유' | '보통' | '혼잡' | '미운영'; updatedAt?: string }
@@ -72,6 +80,10 @@ type BusRecord = {
   t1wt?: string | null
   t2wdayt?: string | null
   t2wt?: string | null
+  // 터미널별 승차 위치·경유 정류장·운수사
+  t1ridelo?: string | null
+  t2ridelo?: string | null
+  routeinfo?: string | null
 }
 type TrainRecord = { drvDt?: string; trnNo?: string; trnClsfNm?: string; stnCd?: string; stopDvsnCd?: string; planDptrDttm?: string; planArrvDttm?: string }
 type ParkingRecord = { floor?: string; parking?: string; parkingarea?: string; datetm?: string }
@@ -199,6 +211,61 @@ export const sameTimetable = (table: BusTimetable) =>
   table.weekday.length === table.weekend.length &&
   table.weekday.every((value, i) => value === table.weekend[i])
 
+// ── 승차 위치 · 경유 정류장 · 운수사 ────────────────────────────────────
+// `t1ridelo`/`t2ridelo` 원본은 '1F : 7A', 'B1F : 22, 21' 처럼 '층 : 승차구' 꼴이고,
+// 111·203·302 처럼 여러 층에 정차하는 노선은 '3F : 7G, 7, 2| 1F : 2B, 13B' 처럼 '|' 로 층을 잇습니다(184개 중 17개).
+export type BusRideBoard = { floor: string; gates: string[] }
+export const busRideBoards = (raw?: string): BusRideBoard[] => {
+  const value = String(raw ?? '').trim()
+  if (!value) return []
+  return value
+    .split('|')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      // 층 표기가 없는 값이 와도 승차구를 잃지 않도록 ':' 앞뒤를 나눠 담습니다.
+      const at = part.indexOf(':')
+      const floor = at > 0 ? part.slice(0, at).trim() : ''
+      const gates = (at > 0 ? part.slice(at + 1) : part)
+        .split(',')
+        .map((gate) => gate.trim())
+        .filter(Boolean)
+      // '203' 처럼 같은 승차구가 두 번 오는 값이 있어(6, 6, 2, 2, 1) 순서는 두고 한 번만 남깁니다.
+      return { floor, gates: Array.from(new Set(gates)) }
+    })
+    .filter((board) => board.floor || board.gates.length > 0)
+}
+
+// `routeinfo` 는 '인천공항2터미널, 인천공항1터미널, 수락산역(직통), …' 처럼 쉼표로 구분됩니다.
+// '신사동,더리버사이드호텔' 처럼 쉼표 뒤에 띄어쓰기가 없는 값도 있어 쉼표만 기준으로 나눕니다.
+export const busStops = (raw?: string): string[] => String(raw ?? '')
+  .split(',')
+  .map((stop) => stop.trim())
+  .filter(Boolean)
+
+// 운수사 — '한국도심공항(02-551-0077~8)' 꼴이고, 여러 곳이면 ', ' 로 이어 옵니다.
+// 이름 안에 쉼표가 들어간 곳이 있어('경기,대원고속(02-3436-6366)') 쉼표+공백으로만 자릅니다.
+export type BusOperator = { name: string; tel: string; dial: string }
+export const busOperators = (raw?: string): BusOperator[] => {
+  const value = String(raw ?? '').trim()
+  if (!value) return []
+  const seen = new Set<string>()
+  const list: BusOperator[] = []
+  for (const part of value.split(', ').map((piece) => piece.trim()).filter(Boolean)) {
+    if (seen.has(part)) continue
+    seen.add(part)
+    // 이름 끝의 괄호가 전화번호입니다. 괄호가 없으면 이름만 있는 것으로 봅니다.
+    const match = part.match(/^(.*?)\s*\(([^()]*)\)\s*$/)
+    const name = (match ? match[1] : part).trim()
+    const tel = match ? match[2].trim() : ''
+    // tel: 링크에는 첫 번호만 겁니다('02-551-0077~8' → 02-551-0077).
+    const dial = (tel.match(/\d[\d-]{6,}/) ?? [''])[0].replace(/-+$/, '')
+    if (!name) continue
+    list.push({ name, tel, dial })
+  }
+  return list
+}
+
 // 배차 간격 추정 — 4회 이상이고 3개 이상의 간격이 90분 이내일 때만 값을 냅니다.
 // (하루 몇 번 다니는 시외 노선의 '약 3시간 간격' 같은 숫자를 만들지 않기 위해서입니다.)
 export function busHeadway(times: number[]): number | null {
@@ -310,6 +377,10 @@ export async function fetchBusRoutes(): Promise<{ data: BusRoute[]; example: boo
         areaName,
         t1: { weekday: parseTimetable(item.t1wdayt), weekend: parseTimetable(item.t1wt) },
         t2: { weekday: parseTimetable(item.t2wdayt), weekend: parseTimetable(item.t2wt) },
+        t1Ride: String(item.t1ridelo ?? '').trim(),
+        t2Ride: String(item.t2ridelo ?? '').trim(),
+        routeInfo: String(item.routeinfo ?? '').trim(),
+        operator: String(item.cpname ?? '').trim(),
       }
     })
     // busnumber 가 비어 있는 행은 노선을 식별할 수 없어 제외합니다.
