@@ -110,6 +110,12 @@ export function TerminalMap() {
             {terminal} · {lang === 'ko' ? terminalName(terminalId) : `Terminal ${terminal === 'T1' ? '1' : '2'}`}
           </text>
 
+          {/* 층 기둥 — 층이 쌓인 건물임을 한 줄로 보여 줍니다. */}
+          <line className="tm-spine" x1="11" y1="38" x2="11" y2="226" />
+          {FLOORS.map((item, i) => (
+            <line className="tm-tick" key={`tick-${item.id}`} x1="8" y1={49 + i * 41} x2="14" y2={49 + i * 41} />
+          ))}
+
           {FLOORS.map((item, i) => {
             const y = 32 + i * 41
             const active = floor === item.id
@@ -195,6 +201,7 @@ export function TerminalMap() {
         <p className="tmap-legend">{t('map.legend')}</p>
         </div>
 
+        <div className="tmap-side">
         <div className="tmap-detail">
         <div className="tmap-detail-head">
           <span className="tmap-floor">{t(FLOORS.find((f) => f.id === floor)?.labelKey ?? 'map.floorF3')}</span>
@@ -221,9 +228,8 @@ export function TerminalMap() {
           </a>
         </p>
         </div>
-      </div>
 
-      <div className="tmap-near">
+        <div className="tmap-near">
         <h3>{t('map.nearTitle')}</h3>
         <p className="tmap-hint">{hasPick ? t('map.nearHint') : t('map.nearPick')}</p>
 
@@ -293,6 +299,8 @@ export function TerminalMap() {
             </button>
           </>
         )}
+        </div>
+      </div>
       </div>
     </section>
   )

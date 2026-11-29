@@ -42,7 +42,7 @@ const STATUS: Record<DataState, string> = {
 
 export function BusTab() {
   const { bus, terminal } = useApp()
-  const { t, number } = useI18n()
+  const { t, number, lang } = useI18n()
   const [query, setQuery] = useState('')
   const [bucket, setBucket] = useState<BucketId>('전체')
 
@@ -147,7 +147,7 @@ export function BusTab() {
                 <p>
                   {t('bus.toAirport', { first: route.airportFirst, last: route.airportLast })}
                   {route.busClass && ` · ${route.busClass}`}
-                  {route.fare && ` · ₩${route.fare}`}
+                  {route.fare && ` · ${lang === 'en' ? '₩' : ''}${route.fare}${lang === 'ko' ? '원' : ''}`}
                 </p>
               </div>
               <div className="bus-terminals">
