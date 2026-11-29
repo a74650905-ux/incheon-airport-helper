@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react'
 import { useI18n } from '../i18n'
 import { floorLabel, terminalName } from '../services/airportData'
 import type { Facility } from '../services/airportData'
-import { buildFacilityIndex, facilitiesNear, facilityLoc, facilityName } from '../services/facilityIndex'
+import { buildFacilityIndex, categoryText, facilitiesNear, facilityLoc, facilityName } from '../services/facilityIndex'
 import { useApp } from '../state/appData'
 import { ArrowUpRightIcon, ChevronRightIcon, MapPinIcon } from './Icons'
 
@@ -48,7 +48,7 @@ export function TerminalMap() {
   const floorCategories = useMemo(() => {
     const counts = new Map<string, number>()
     for (const item of floorItems) {
-      const key = (lang === 'en' ? item.lcatEn || item.lcat : item.lcat) || ''
+      const key = categoryText(item.lcat, item.lcatEn, lang)
       if (!key) continue
       counts.set(key, (counts.get(key) ?? 0) + 1)
     }

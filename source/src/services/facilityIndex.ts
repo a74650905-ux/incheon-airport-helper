@@ -119,6 +119,27 @@ export function facilitiesNear(
   return { items: picked, usedGate: options.gate ?? undefined, widened: false }
 }
 
+// 공공데이터 영문 분류명이 비어 있는 항목(1,003곳 중 기타시설 136·교통시설 20·출입국시설 8 등)만
+// 아래 표로 영문을 채웁니다. 표에 없는 값은 국문을 그대로 보여 줍니다(추측해서 새 이름을 만들지 않음).
+const CATEGORY_EN: Record<string, string> = {
+  기타시설: 'Other facilities',
+  교통시설: 'Transport',
+  출입국시설: 'Immigration',
+  문화예술시설: 'Arts & culture',
+  체크인카운터: 'Check-in counter',
+  주차장: 'Parking',
+  버스승차장: 'Bus stop',
+  버스매표소: 'Bus ticket office',
+  환승장: 'Transfer area',
+  판판면세점입국장: 'Arrivals duty-free',
+}
+
+export function categoryText(ko: string, en: string | undefined, lang: 'ko' | 'en'): string {
+  if (!ko) return ''
+  if (lang === 'ko') return ko
+  return en || CATEGORY_EN[ko] || ko
+}
+
 /** 언어에 맞는 시설 이름·위치. 영문 값이 없으면 국문을 그대로 씁니다. */
 export function facilityName(facility: Facility, lang: 'ko' | 'en'): string {
   return lang === 'en' ? facility.nameEn || facility.name : facility.name
@@ -129,9 +150,11 @@ export function facilityLoc(facility: Facility, lang: 'ko' | 'en'): string {
 }
 
 export function facilityCategory(facility: Facility, lang: 'ko' | 'en'): string {
-  const scat = lang === 'en' ? facility.scatEn || facility.scat : facility.scat
-  const mcat = lang === 'en' ? facility.mcatEn || facility.mcat : facility.mcat
-  return scat || mcat || ''
+  return (
+    categoryText(facility.scat, facility.scatEn, lang) ||
+    categoryText(facility.mcat, facility.mcatEn, lang) ||
+    ''
+  )
 }
 
 /** 터미널·용도에 맞는 시설 하나를 고릅니다(약국 등). 출국층(F3)을 먼저 봅니다. */

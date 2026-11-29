@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../i18n'
 import { FACILITY_TERMINALS, hoursLabel, terminalName, terminalShort } from '../services/airportData'
 import type { Facility } from '../services/airportData'
-import { facilityCategory, facilityLoc, facilityName } from '../services/facilityIndex'
+import { categoryText, facilityCategory, facilityLoc, facilityName } from '../services/facilityIndex'
 import { useApp } from '../state/appData'
 import type { DataState } from '../state/appData'
 import { ClockIcon, MapPinIcon, PhoneIcon, SearchIcon } from './Icons'
@@ -241,7 +241,7 @@ export function FacilityTab() {
                   <div className="fac-body">
                     <h3>{facilityName(item, lang)}</h3>
                     <p className="fac-badges">
-                      {item.lcat && <span className="fac-badge">{(lang === 'en' ? item.lcatEn || item.lcat : item.lcat)}</span>}
+                      {item.lcat && <span className="fac-badge">{categoryText(item.lcat, item.lcatEn, lang)}</span>}
                       {sub && <span className="fac-badge">{sub}</span>}
                       {item.duty && (
                         <span className="fac-badge" data-tone="duty">
