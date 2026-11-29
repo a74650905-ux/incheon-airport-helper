@@ -31,9 +31,10 @@
     <p>인천공항 출국 도우미 · 390 × 844</p>
     <iframe id="frame" src="./index.html" title="인천공항 출국 도우미 모바일 미리보기"></iframe>
     <script>
-      // 해시(#train 등)로 탭을 바로 열 수 있게 합니다.
+      // 캐시된 예전 빌드가 아니라 방금 배포한 화면을 열도록 시간값을 붙입니다.
+      const bust = '?t=' + Date.now()
       const hash = location.hash.replace('#', '')
-      if (hash) document.getElementById('frame').src = './index.html#' + hash
+      document.getElementById('frame').src = './index.html' + bust + (hash ? '#' + hash : '')
     </script>
   </body>
 </html>
