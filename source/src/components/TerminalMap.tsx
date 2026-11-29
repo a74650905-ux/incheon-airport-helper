@@ -100,24 +100,24 @@ export function TerminalMap() {
         <div className="tmap-frame">
         <svg
           className="tmap-svg"
-          viewBox="0 0 344 250"
+          viewBox="0 0 344 266"
           role="group"
           aria-label={t('map.title')}
         >
           {/* 터미널 건물 */}
-          <rect className="tm-shell" x="6" y="6" width="206" height="238" rx="14" />
+          <rect className="tm-shell" x="6" y="6" width="206" height="252" rx="14" />
           <text className="tm-cap" x="18" y="24">
             {terminal} · {lang === 'ko' ? terminalName(terminalId) : `Terminal ${terminal === 'T1' ? '1' : '2'}`}
           </text>
 
           {/* 층 기둥 — 층이 쌓인 건물임을 한 줄로 보여 줍니다. */}
-          <line className="tm-spine" x1="11" y1="38" x2="11" y2="226" />
+          <line className="tm-spine" x1="11" y1="40" x2="11" y2="246" />
           {FLOORS.map((item, i) => (
-            <line className="tm-tick" key={`tick-${item.id}`} x1="8" y1={49 + i * 41} x2="14" y2={49 + i * 41} />
+            <line className="tm-tick" key={`tick-${item.id}`} x1="8" y1={53 + i * 44} x2="14" y2={53 + i * 44} />
           ))}
 
           {FLOORS.map((item, i) => {
-            const y = 32 + i * 41
+            const y = 34 + i * 44
             const active = floor === item.id
             return (
               <g
@@ -136,16 +136,16 @@ export function TerminalMap() {
                   }
                 }}
               >
-                <rect className="tm-row" x="16" y={y} width="186" height="34" rx="9" />
-                <text className="tm-label" x="28" y={y + 15}>
+                <rect className="tm-row" x="16" y={y} width="186" height="38" rx="9" />
+                <text className="tm-label" x="28" y={y + 16}>
                   {t(item.labelKey)}
                 </text>
-                <text className="tm-sub" x="28" y={y + 27}>
+                <text className="tm-sub" x="28" y={y + 31}>
                   {t(item.shortKey)}
                 </text>
                 {item.id === 'F3' &&
                   Array.from({ length: 7 }, (_, g) => (
-                    <rect className="tm-gate" key={g} x={150 + g * 6} y={y + 13} width="3" height="8" rx="1.2" />
+                    <rect className="tm-gate" key={g} x={150 + g * 6} y={y + 15} width="3" height="9" rx="1.2" />
                   ))}
               </g>
             )
@@ -157,11 +157,11 @@ export function TerminalMap() {
           </text>
 
           <g className="tm-park">
-            <rect className="tm-park-box" x="224" y="172" width="106" height="46" rx="10" />
-            <text className="tm-park-label" x="234" y="191">
+            <rect className="tm-park-box" x="224" y="200" width="106" height="48" rx="10" />
+            <text className="tm-park-label" x="234" y="220">
               {t('map.shortParking')}
             </text>
-            <text className="tm-park-sub" x="234" y="205">
+            <text className="tm-park-sub" x="234" y="236">
               {t('map.shortParkingNote')}
             </text>
           </g>
@@ -193,8 +193,8 @@ export function TerminalMap() {
           </g>
 
           {/* 단기주차장 ↔ 터미널 지하 연결 */}
-          <path className="tm-link tm-walk" d="M212 195 H224" />
-          <path className="tm-link" d="M212 118 H224" />
+          <path className="tm-link tm-walk" d="M212 224 H224" />
+          <path className="tm-link" d="M212 133 H224" />
           <path className="tm-link" d="M212 62 H224" />
         </svg>
 
