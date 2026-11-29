@@ -1,22 +1,30 @@
 // 공항철도 — 가까운 15편부터 보여 주고 '전체 보기'로 펼칩니다.
 import { useEffect, useMemo, useState } from 'react'
+import { useI18n } from '../i18n'
 import { kstNowKey } from '../services/airportData'
 import { useApp, useNow } from '../state/appData'
 import type { DataState } from '../state/appData'
+import { BookingLinks } from './BookingLinks'
+import { TrainIcon } from './Icons'
 import { EmptyState, ErrorNotice, PanelHead, Skeleton, SourceNote } from './ui'
 
-const KINDS = ['전체', '일반', '직행'] as const
+const KINDS = [
+  { id: '전체', labelKey: 'train.all' },
+  { id: '일반', labelKey: 'train.commuter' },
+  { id: '직행', labelKey: 'train.express' },
+] as const
 const BASE_COUNT = 15
 
-const STATUS_TEXT: Record<DataState, string> = {
-  loading: '불러오는 중',
-  live: '실시간 공공데이터',
-  sample: '예시 데이터',
-  error: '실시간 연동 실패',
+const STATUS: Record<DataState, string> = {
+  loading: 'common.loading',
+  live: 'common.liveData',
+  sample: 'common.sample',
+  error: 'common.error',
 }
 
 export function TrainTab() {
   const { train } = useApp()
+  const { t, number, lang } = useI18n()
   const [kind, setKind] = useState<'전체' | '일반' | '직행'>('전체')
   const [expanded, setExpanded] = useState(false)
   const now = useNow(30000)
@@ -38,37 +46,57 @@ export function TrainTab() {
 
   const dateLabel = /^\d{8}$/.test(train.drvDt)
     ? `${train.drvDt.slice(0, 4)}.${train.drvDt.slice(4, 6)}.${train.drvDt.slice(6, 8)}`
-    : '오늘'
+    : t('train.today')
+
+  const typeLabel = (type: string) => (type === '직행' ? t('train.express') : t('train.commuter'))
 
   const meta = (
     <>
       <span className="dot" data-tone={train.state} aria-hidden="true" />
-      {STATUS_TEXT[train.state]}
-      {train.state !== 'loading' && ` · 운행일 ${dateLabel}${ended ? ' · 운행 종료' : ` · 지금 이후 ${upcoming.length}편`}`}
+      {t(STATUS[train.state])}
+      {train.state !== 'loading' &&
+        ` · ${t('train.metaDay', { date: dateLabel })}${ended ? ` · ${t('train.metaEnded')}` : ` · ${t('train.metaUpcoming', { n: number(upcoming.length) })}`}`}
     </>
   )
 
   return (
-    <section className="panel" id="panel-top" aria-label="공항철도 운행 정보">
-      <PanelHead title="공항철도" meta={meta} onRefresh={train.reload} busy={train.state === 'loading'} />
+    <section className="panel" id="panel-top" aria-label={t('train.aria')}>
+      <PanelHead title={t('train.title')} meta={meta} onRefresh={train.reload} busy={train.state === 'loading'} />
 
-      <p className="hint">
-        서울역 출발 기준입니다. 직행열차는 서울역과 인천공항2터미널을 논스톱으로 운행하고, 일반열차는 1터미널에
-        정차한 뒤 2터미널에서 종착합니다.
-      </p>
+      <BookingLinks
+        links={[
+          {
+            id: 'arex',
+            title: t('book.trainOfficial'),
+            note: t('book.trainOfficialNote'),
+            href: 'https://www.airportrailroad.com/ticket/rsv',
+            Icon: TrainIcon,
+          },
+          {
+            id: 'klook-arex',
+            title: t('book.trainKlook'),
+            note: t('book.trainKlookNote'),
+            href: 'https://3ha.in/r/974313',
+            Icon: TrainIcon,
+            partner: true,
+          },
+        ]}
+      />
 
-      <div className="chip-row" role="group" aria-label="열차 종류 선택">
+      <p className="hint">{t('train.hint')}</p>
+
+      <div className="chip-row" role="group" aria-label={t('train.kindAria')}>
         {KINDS.map((item) => (
           <button
-            key={item}
+            key={item.id}
             type="button"
             className="chip tap"
-            aria-pressed={kind === item}
-            onClick={() => setKind(item)}
+            aria-pressed={kind === item.id}
+            onClick={() => setKind(item.id)}
           >
-            {item}
+            {t(item.labelKey)}
             <span className="chip-count">
-              {item === '전체' ? upcoming.length : upcoming.filter((x) => x.type === item).length}
+              {item.id === '전체' ? upcoming.length : upcoming.filter((x) => x.type === item.id).length}
             </span>
           </button>
         ))}
@@ -91,16 +119,16 @@ export function TrainTab() {
               </colgroup>
               <thead>
                 <tr>
-                  <th scope="col">운행번호</th>
-                  <th scope="col">구분</th>
+                  <th scope="col">{t('train.colNo')}</th>
+                  <th scope="col">{t('train.colKind')}</th>
                   <th scope="col" className="num">
-                    출발
+                    {t('train.colDepart')}
                   </th>
                   <th scope="col" className="num">
-                    도착
+                    {t('train.colArrive')}
                   </th>
                   <th scope="col" className="num">
-                    소요
+                    {t('train.colDuration')}
                   </th>
                 </tr>
               </thead>
@@ -109,16 +137,16 @@ export function TrainTab() {
                   <tr key={`${row.number}-${row.depart}`} data-next={index === 0 && kind === '전체' ? 'true' : undefined}>
                     <td className="train-cell">
                       <span className="train-no">{row.number}</span>
-                      {index === 0 && kind === '전체' && <span className="next-tag">다음</span>}
+                      {index === 0 && kind === '전체' && <span className="next-tag">{t('train.next')}</span>}
                     </td>
                     <td>
                       <span className="type-badge" data-type={row.type}>
-                        {row.type}
+                        {typeLabel(row.type)}
                       </span>
                     </td>
                     <td className="num time">{row.depart}</td>
                     <td className="num time arrive">{row.arrive}</td>
-                    <td className="num duration">{row.duration}</td>
+                    <td className="num duration">{lang === 'ko' ? row.duration : row.duration.replace('분', ' min')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -127,21 +155,19 @@ export function TrainTab() {
 
           {rows.length > BASE_COUNT && (
             <button type="button" className="more-btn tap" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
-              {expanded ? '접기' : `전체 ${rows.length}편 보기`}
+              {expanded ? t('common.close') : t('train.showAll', { n: number(rows.length) })}
             </button>
           )}
         </>
       ) : (
-        <EmptyState>표시할 열차가 없습니다</EmptyState>
+        <EmptyState>{t('train.empty')}</EmptyState>
       )}
 
       <div className="panel-foot">
-        <SourceNote>
-          출처: 인천국제공항공사_인천공항 공항철도 운행 정보 · 도착은 2터미널 종착 시각이며 제공되지 않는 열차는 -
-        </SourceNote>
+        <SourceNote>{t('train.source')}</SourceNote>
         {(train.state === 'sample' || train.state === 'error') && (
           <p className="data-note" data-tone="sample">
-            ※ 예시 데이터 — 실시간 연동에 실패해 예시 값으로 표시합니다.
+            {t('common.sampleNote')}
           </p>
         )}
       </div>

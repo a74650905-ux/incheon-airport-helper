@@ -1,5 +1,6 @@
 // 여러 탭이 함께 쓰는 작은 UI 조각들.
 import type { ReactNode } from 'react'
+import { useI18n } from '../i18n'
 import { AlertIcon, RefreshIcon } from './Icons'
 import type { Parking } from '../services/airportData'
 
@@ -18,6 +19,7 @@ export function PanelHead({
   onRefresh?: () => void
   busy?: boolean
 }) {
+  const { t } = useI18n()
   return (
     <div className="panel-head">
       <div className="panel-head-main">
@@ -31,8 +33,8 @@ export function PanelHead({
           onClick={onRefresh}
           disabled={busy}
           aria-busy={busy}
-          aria-label="새로고침"
-          title="새로고침"
+          aria-label={t('common.refresh')}
+          title={t('common.refresh')}
         >
           <RefreshIcon size={17} className={busy ? 'spin' : undefined} />
         </button>
@@ -48,11 +50,19 @@ const TONE: Record<Parking['status'], string> = {
   미운영: 'muted',
 }
 
+const STATUS_LABEL: Record<Parking['status'], string> = {
+  여유: 'parking.rateSafe',
+  보통: 'parking.rateWarn',
+  혼잡: 'parking.rateDanger',
+  미운영: 'parking.rateOff',
+}
+
 /** 상태 배지 — 색은 점 하나에만 쓰고 글자는 뉴트럴 톤으로 둡니다. */
 export function StatusBadge({ status, onDark }: { status: Parking['status']; onDark?: boolean }) {
+  const { t } = useI18n()
   return (
     <span className="status" data-tone={TONE[status]} data-on-dark={onDark ? 'true' : undefined}>
-      {status}
+      {t(STATUS_LABEL[status])}
     </span>
   )
 }
@@ -62,13 +72,14 @@ export function SourceNote({ children }: { children: ReactNode }) {
 }
 
 export function ErrorNotice({ onRetry }: { onRetry: () => void }) {
+  const { t } = useI18n()
   return (
     <div className="alert" role="alert">
       <AlertIcon size={17} />
       <p>
-        데이터를 불러오지 못했어요.{' '}
+        {t('common.loadFailed')}{' '}
         <button type="button" onClick={onRetry}>
-          다시 시도
+          {t('common.retry')}
         </button>
       </p>
     </div>

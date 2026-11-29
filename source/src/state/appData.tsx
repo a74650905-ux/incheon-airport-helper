@@ -34,7 +34,7 @@ type Load<T> = {
 // 정적 배포(GitHub Pages)에서는 서버가 없으므로 체크리스트를 브라우저 localStorage 에 저장합니다.
 // 키와 기본 항목, 중복 제거 규칙은 이전 버전과 같습니다.
 const STORAGE_KEY = 'incheon-airport-helper.checklist.v1'
-const DEFAULTS_VERSION_KEY = 'incheon-airport-helper.checklist.defaults.v2'
+const DEFAULTS_VERSION_KEY = 'incheon-airport-helper.checklist.defaults.v3'
 const defaults: [string, string][] = [
   ['여권 유효기간 6개월 이상 확인', '입국 국가의 여권 유효기간 조건을 다시 확인합니다.'],
   ['항공권·탑승권 확인', '항공편명과 출발 터미널을 확인합니다.'],
@@ -49,8 +49,24 @@ const defaults: [string, string][] = [
   ['위탁수하물 무게 확인', '항공권의 무료 수하물 허용량을 확인합니다.'],
   // 겨울 출국 — 터미널별 코트룸·세탁소 위치와 운영시간은 출국 준비 탭 '외투 보관 위치' 참고.
   ['외투 보관 여부 확인', '겨울 출국 시 터미널별 코트룸·세탁소 위치와 운영시간을 미리 확인합니다.'],
+  // 스마트패스(ICN SMARTPASS) — 여권·얼굴·탑승권을 등록하면 출국장을 얼굴인식으로 통과합니다(무료).
+  ['스마트패스(ICN SMARTPASS) 등록', '여권·얼굴·탑승권을 등록하면 출국장을 얼굴인식으로 통과합니다(무료).'],
   ['공항 2시간 전 도착', '혼잡 시간에는 더 여유 있게 출발합니다.'],
 ]
+
+// 저장된 기본 항목 제목 → 화면 문장 키. 사용자가 직접 추가한 항목은 제목을 그대로 보여 줍니다.
+export const DEFAULT_TITLE_KEYS: Record<string, { title: string; helper: string }> = {
+  '여권 유효기간 6개월 이상 확인': { title: 'check.default1', helper: 'check.default1h' },
+  '항공권·탑승권 확인': { title: 'check.default2', helper: 'check.default2h' },
+  '보조배터리 기내 휴대 (최대 2개)': { title: 'check.default3', helper: 'check.default3h' },
+  '액체류 100ml 이하 1L 비닐봉투': { title: 'check.default4', helper: 'check.default4h' },
+  'eSIM·로밍 준비': { title: 'check.default5', helper: 'check.default5h' },
+  '환전·해외결제 카드': { title: 'check.default6', helper: 'check.default6h' },
+  '위탁수하물 무게 확인': { title: 'check.default7', helper: 'check.default7h' },
+  '외투 보관 여부 확인': { title: 'check.default8', helper: 'check.default8h' },
+  '스마트패스(ICN SMARTPASS) 등록': { title: 'check.default10', helper: 'check.default10h' },
+  '공항 2시간 전 도착': { title: 'check.default9', helper: 'check.default9h' },
+}
 
 const seed = (): ChecklistItem[] =>
   defaults.map(([title, helper], index) => ({ id: index + 1, title, helper, completed: false }))
@@ -62,7 +78,7 @@ const RENAMED_DEFAULTS: Record<string, string> = {
 const defaultHelper = (title: string) => defaults.find(([name]) => name === title)?.[1] ?? ''
 
 // v7에서 새로 생긴 기본 항목 — 기존 저장 목록에는 이 항목들만 합칩니다.
-const ADDED_DEFAULTS = ['보조배터리 기내 휴대 (최대 2개)', '외투 보관 여부 확인']
+const ADDED_DEFAULTS = ['보조배터리 기내 휴대 (최대 2개)', '외투 보관 여부 확인', '스마트패스(ICN SMARTPASS) 등록']
 
 // 새로 추가된 기본 항목을 기본 목록의 자리에 끼워 넣습니다(기존 항목·완료 표시는 그대로).
 // only 를 주면 그 제목만 합칩니다 — 사용자가 예전에 직접 지운 다른 항목을 되살리지 않기 위해서입니다.
@@ -142,6 +158,9 @@ type AppData = {
   parking: Load<Parking[]>
   // 시설정보는 원본이 월 1회 갱신되는 정적 목록이라 건수·수집 시각을 함께 보관합니다.
   facility: Load<Facility[]> & { totalCount: number; received: number; count: number }
+  // 모식도·동선에서 "시설 안내에서 보기"를 누르면 이 검색어로 시설 탭을 엽니다.
+  facilityQuery: string
+  setFacilityQuery: (query: string) => void
   dataState: DataState
   checklist: {
     items: ChecklistItem[]
@@ -268,6 +287,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ChecklistItem[]>([])
   const [checkLoading, setCheckLoading] = useState(true)
   const [message, setMessage] = useState('')
+  const [facilityQuery, setFacilityQuery] = useState('')
 
   useEffect(() => {
     setItems(readStored())
@@ -279,7 +299,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
     } catch {
-      setMessage('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.')
+      setMessage('check.msgSaveFailed')
     }
   }, [])
 
@@ -294,11 +314,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     (title: string) => {
       const nextTitle = title.trim()
       if (!nextTitle) {
-        setMessage('추가할 항목을 입력해 주세요.')
+        setMessage('check.msgEmpty')
         return
       }
       if (items.some((item) => item.title === nextTitle)) {
-        setMessage('이미 목록에 있는 항목이에요.')
+        setMessage('check.msgDup')
         return
       }
       const nextId = items.reduce((max, item) => Math.max(max, item.id), 0) + 1
@@ -348,6 +368,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       count: facility.count,
       reload: loadFacility,
     },
+    facilityQuery,
+    setFacilityQuery,
     dataState,
     checklist: { items, loading: checkLoading, completed, rate, message, toggle, remove, add },
   }

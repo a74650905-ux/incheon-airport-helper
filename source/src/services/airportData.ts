@@ -12,6 +12,8 @@ export type BusRoute = { number: string; region: string; airportFirst: string; a
 export type Train = { number: string; type: '일반' | '직행'; from: string; to: string; depart: string; arrive: string; duration: string; departAt: number }
 export type Parking = { name: string; total: number; parked: number; available: number; status: '여유' | '보통' | '혼잡' | '미운영'; updatedAt?: string }
 // 여객터미널 시설 — 터미널(terminalid)은 P01 제1터미널 / P02 탑승동 / P03 제2터미널입니다.
+// 영문 필드(…En)는 공공데이터 `lang=E` 응답을 Worker 가 sn 으로 짝지어 내려준 값입니다.
+// 원본에 영문이 없거나 국문과 같으면 비어 있고, 화면은 국문으로 대체합니다.
 export type Facility = {
   sn: string
   name: string
@@ -26,6 +28,12 @@ export type Facility = {
   hours: string
   tel: string
   arrordep: string
+  nameEn?: string
+  itemEn?: string
+  locEn?: string
+  lcatEn?: string
+  mcatEn?: string
+  scatEn?: string
 }
 
 type LiveMeta = { fetchedAt?: string; drvDt?: string }
@@ -47,6 +55,12 @@ type FacilityRecord = {
   servicetime?: string
   tel?: string
   arrordep?: string
+  facilitynmEn?: string
+  facilityitemEn?: string
+  lcnmEn?: string
+  lcategorynmEn?: string
+  mcategorynmEn?: string
+  scategorynmEn?: string
 }
 
 const api = (path: string) => fetch(`${API_BASE}/api/${path}`, { headers: { Accept: 'application/json' } })
@@ -270,21 +284,37 @@ export async function fetchFacilities(): Promise<{
   }
   if (payload.ok === false) throw new Error('시설 정보를 불러오지 못했습니다.')
   const data: Facility[] = (payload.items ?? [])
-    .map((item) => ({
-      sn: String(item.sn ?? ''),
-      name: String(item.facilitynm ?? '').trim(),
-      item: String(item.facilityitem ?? '').trim(),
-      loc: String(item.lcnm ?? '').trim(),
-      lcat: String(item.lcategorynm ?? '').trim(),
-      mcat: String(item.mcategorynm ?? '').trim(),
-      scat: String(item.scategorynm ?? '').trim(),
-      duty: (String(item.lcduty ?? '').trim() === 'Y' ? 'Y' : String(item.lcduty ?? '').trim() === 'N' ? 'N' : '') as Facility['duty'],
-      terminal: String(item.terminalid ?? '').trim(),
-      floor: String(item.floorinfo ?? '').trim(),
-      hours: String(item.servicetime ?? '').trim(),
-      tel: String(item.tel ?? '').trim(),
-      arrordep: String(item.arrordep ?? '').trim(),
-    }))
+    .map((item) => {
+      const record: Facility = {
+        sn: String(item.sn ?? ''),
+        name: String(item.facilitynm ?? '').trim(),
+        item: String(item.facilityitem ?? '').trim(),
+        loc: String(item.lcnm ?? '').trim(),
+        lcat: String(item.lcategorynm ?? '').trim(),
+        mcat: String(item.mcategorynm ?? '').trim(),
+        scat: String(item.scategorynm ?? '').trim(),
+        duty: (String(item.lcduty ?? '').trim() === 'Y' ? 'Y' : String(item.lcduty ?? '').trim() === 'N' ? 'N' : '') as Facility['duty'],
+        terminal: String(item.terminalid ?? '').trim(),
+        floor: String(item.floorinfo ?? '').trim(),
+        hours: String(item.servicetime ?? '').trim(),
+        tel: String(item.tel ?? '').trim(),
+        arrordep: String(item.arrordep ?? '').trim(),
+      }
+      // 영문 값은 있을 때만 담습니다 — 없으면 화면이 국문을 그대로 씁니다.
+      const nameEn = String(item.facilitynmEn ?? '').trim()
+      const itemEn = String(item.facilityitemEn ?? '').trim()
+      const locEn = String(item.lcnmEn ?? '').trim()
+      const lcatEn = String(item.lcategorynmEn ?? '').trim()
+      const mcatEn = String(item.mcategorynmEn ?? '').trim()
+      const scatEn = String(item.scategorynmEn ?? '').trim()
+      if (nameEn) record.nameEn = nameEn
+      if (itemEn) record.itemEn = itemEn
+      if (locEn) record.locEn = locEn
+      if (lcatEn) record.lcatEn = lcatEn
+      if (mcatEn) record.mcatEn = mcatEn
+      if (scatEn) record.scatEn = scatEn
+      return record
+    })
     .filter((item) => item.name)
     // 같은 터미널끼리 모으고 이름순으로 — 원본은 sn 순서라 층·구역이 뒤섞여 있습니다.
     // '[경복궁면세점] …', '% 아라비카' 처럼 이름 앞에 붙은 기호는 빼고 비교해 첫 글자로 정렬합니다.

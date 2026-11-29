@@ -1,8 +1,11 @@
-// 출국 준비 — 체크리스트(브라우저 저장)와 외투 보관 위치, 제휴 안내.
+// 출국 준비 — 체크리스트(브라우저 저장)와 스마트패스, 외투 보관, 0원 동선, 제휴 안내.
 // 저장 키·추가·삭제·토글·완료율 로직은 이전 버전과 같고, 목록은 구분선이 있는 행으로 보여 줍니다.
 import { FormEvent, useState } from 'react'
-import { useApp } from '../state/appData'
+import { useI18n } from '../i18n'
+import { DEFAULT_TITLE_KEYS, useApp } from '../state/appData'
+import { DepartureFlow } from './DepartureFlow'
 import { PartnersSection } from './PartnersSection'
+import { SmartPassSection } from './SmartPassSection'
 import { PanelHead, SourceNote } from './ui'
 import { CheckIcon, TrashIcon } from './Icons'
 import { WeatherSection } from './WeatherSection'
@@ -12,6 +15,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RING
 
 export function ChecklistTab() {
   const { checklist } = useApp()
+  const { t } = useI18n()
   const [title, setTitle] = useState('')
 
   const submit = (e: FormEvent) => {
@@ -25,14 +29,14 @@ export function ChecklistTab() {
       {/* 인천공항 · 도착지 날씨 — 출국 준비 탭 맨 위 */}
       <WeatherSection />
 
-      <section className="panel" id="panel-top" aria-label="출국 준비 체크리스트">
+      <section className="panel" id="panel-top" aria-label={t('check.aria')}>
         <PanelHead
-          title="출국 준비"
-          meta={`${checklist.completed} / ${checklist.items.length} 완료 · 이 브라우저에만 저장됩니다`}
+          title={t('check.title')}
+          meta={t('check.meta', { done: checklist.completed, total: checklist.items.length })}
         />
 
         <div className="progress-card">
-          <div className="ring" role="img" aria-label={`출국 준비 완료율 ${checklist.rate}%`}>
+          <div className="ring" role="img" aria-label={t('check.rate', { rate: checklist.rate })}>
             <svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
               <circle className="ring-track" cx="36" cy="36" r={RING} />
               <circle
@@ -50,33 +54,40 @@ export function ChecklistTab() {
           <div className="progress-text">
             <p className="progress-count">
               <strong>{checklist.completed}</strong>
-              <span>/ {checklist.items.length} 완료</span>
+              <span>{t('check.doneCount', { n: checklist.items.length })}</span>
             </p>
             <p className="progress-meta">
               {checklist.items.length - checklist.completed > 0
-                ? `남은 항목 ${checklist.items.length - checklist.completed}개`
-                : '모든 항목을 확인했어요'}
+                ? t('dash.remaining', { n: checklist.items.length - checklist.completed })
+                : t('dash.allDone')}
             </p>
-            <div className="progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={checklist.rate} aria-label="출국 준비 완료율">
+            <div
+              className="progress-bar"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={checklist.rate}
+              aria-label={t('check.progressBar')}
+            >
               <span style={{ width: `${checklist.rate}%` }} />
             </div>
           </div>
         </div>
 
         <form className="add-form" onSubmit={submit}>
-          <label htmlFor="new-item">준비 항목 추가</label>
+          <label htmlFor="new-item">{t('check.addLabel')}</label>
           <div className="add-row">
             <input
               id="new-item"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="예: 여행자보험 가입 확인"
+              placeholder={t('check.addPlaceholder')}
             />
             <button type="submit" className="tap">
-              추가
+              {t('check.add')}
             </button>
           </div>
-          {checklist.message && <p className="form-message">{checklist.message}</p>}
+          {checklist.message && <p className="form-message">{t(checklist.message)}</p>}
         </form>
 
         {checklist.loading ? (
@@ -87,42 +98,49 @@ export function ChecklistTab() {
           </div>
         ) : checklist.items.length ? (
           <ul className="check-list">
-            {checklist.items.map((item) => (
-              <li className="check-item" data-done={item.completed} key={item.id}>
-                <label>
-                  <span className="check-box">
-                    <input type="checkbox" checked={item.completed} onChange={() => checklist.toggle(item)} />
-                    <span className="check-visual" aria-hidden="true">
-                      <CheckIcon size={13} strokeWidth={2.6} />
+            {checklist.items.map((item) => {
+              // 기본 항목은 화면 언어에 맞춰 보여 주고, 직접 추가한 항목은 적은 그대로 둡니다.
+              const known = DEFAULT_TITLE_KEYS[item.title]
+              const label = known ? t(known.title) : item.title
+              const helper = known ? t(known.helper) : item.helper
+              return (
+                <li className="check-item" data-done={item.completed} key={item.id}>
+                  <label>
+                    <span className="check-box">
+                      <input type="checkbox" checked={item.completed} onChange={() => checklist.toggle(item)} />
+                      <span className="check-visual" aria-hidden="true">
+                        <CheckIcon size={13} strokeWidth={2.6} />
+                      </span>
                     </span>
-                  </span>
-                  <span className="check-text">
-                    <strong>{item.title}</strong>
-                    {item.helper && <small>{item.helper}</small>}
-                  </span>
-                </label>
-                <button
-                  type="button"
-                  className="check-del tap"
-                  aria-label={`${item.title} 삭제`}
-                  title="삭제"
-                  onClick={() => checklist.remove(item.id)}
-                >
-                  <TrashIcon size={16} />
-                </button>
-              </li>
-            ))}
+                    <span className="check-text">
+                      <strong>{label}</strong>
+                      {helper && <small>{helper}</small>}
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    className="check-del tap"
+                    aria-label={t('check.itemDelete', { title: label })}
+                    title={t('check.itemDelete', { title: label })}
+                    onClick={() => checklist.remove(item.id)}
+                  >
+                    <TrashIcon size={16} />
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         ) : (
-          <div className="empty-card">준비 항목이 없습니다. 위에서 추가해 보세요.</div>
+          <div className="empty-card">{t('check.empty')}</div>
         )}
 
-        <SourceNote>
-          출처: 일반적인 출국 준비 안내 · 보조배터리 기준은 국토교통부·ICAO 국제기준(2026-04-20 시행) · 기준일:
-          화면 열람 시점 · 이 브라우저에만 저장됩니다
-        </SourceNote>
+        <SourceNote>{t('check.source')}</SourceNote>
+
+        <SmartPassSection />
 
         <CoatroomSection />
+
+        <DepartureFlow />
 
         <div id="partners">
           <PartnersSection />
@@ -139,52 +157,47 @@ export function ChecklistTab() {
  */
 export function CoatroomSection() {
   const { terminal } = useApp()
+  const { t } = useI18n()
 
   return (
     <section className="coatroom" aria-labelledby="coatroom-title">
-      <h2 id="coatroom-title">외투 보관 위치</h2>
+      <h2 id="coatroom-title">{t('coat.title')}</h2>
 
       <div className="coat-list">
         <div className="coat-term" data-active={terminal === 'T1'}>
           <p className="coat-term-name">
-            제1여객터미널
-            {terminal === 'T1' && <span className="coat-pick">선택</span>}
+            {t('common.terminal1')}
+            {terminal === 'T1' && <span className="coat-pick">{t('coat.selected')}</span>}
           </p>
           <div className="coat-item">
-            <strong>크린업에어 (T1 세탁소)</strong>
+            <strong>{t('coat.t1Item1')}</strong>
             <p>
-              지하 1층 서편 · 06:00~22:00 · 유료 ·{' '}
-              <a href="tel:0327431521">032-743-1521</a>
+              {t('coat.t1Item1Detail')} · <a href="tel:0327431521">032-743-1521</a>
             </p>
           </div>
         </div>
 
         <div className="coat-term" data-active={terminal === 'T2'}>
           <p className="coat-term-name">
-            제2여객터미널
-            {terminal === 'T2' && <span className="coat-pick">선택</span>}
+            {t('common.terminal2')}
+            {terminal === 'T2' && <span className="coat-pick">{t('coat.selected')}</span>}
           </p>
           <div className="coat-item">
-            <strong>한진택배 (대한항공·아시아나 무료 코트룸)</strong>
-            <p>맡기는 곳 3층 1번 게이트 옆 / 찾는 곳 1층 1번 게이트 옆 · 24시간</p>
-            <p className="coat-sub">대한항공 12.1~2.28 · 아시아나 접수 12.1~12.16 · 조건 충족 시 최장 5일 무료</p>
+            <strong>{t('coat.t2Item1')}</strong>
+            <p>{t('coat.t2Item1Detail')}</p>
+            <p className="coat-sub">{t('coat.t2Item1Sub')}</p>
           </div>
           <div className="coat-item">
-            <strong>크린업에어 (T2 세탁소)</strong>
+            <strong>{t('coat.t2Item2')}</strong>
             <p>
-              교통센터 동측(버스 매표구 근처) · 유료 ·{' '}
-              <a href="tel:0327431532">032-743-1532</a>
+              {t('coat.t2Item2Detail')} · <a href="tel:0327431532">032-743-1532</a>
             </p>
           </div>
         </div>
       </div>
 
-      <p className="coat-note">
-        항공사 무료 코트룸은 편명·운영 기간 조건이 있으므로 이용 전 항공사·매장 안내를 확인해 주세요.
-      </p>
-      <p className="coat-source">
-        출처: 인천국제공항 편의시설 안내 · 대한항공·아시아나항공 코트룸 안내(2026-11 기준)
-      </p>
+      <p className="coat-note">{t('coat.note')}</p>
+      <p className="coat-source">{t('coat.source')}</p>
     </section>
   )
 }

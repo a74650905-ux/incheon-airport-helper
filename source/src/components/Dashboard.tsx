@@ -2,22 +2,15 @@
 // 카드 A(다음 공항철도) · 카드 B(선택 터미널 주차) · 카드 C(출국 준비율).
 // 카드를 누르면 해당 탭으로 이동합니다.
 import { useMemo } from 'react'
+import { useI18n } from '../i18n'
 import { kstNowKey } from '../services/airportData'
 import { useApp, useNow } from '../state/appData'
 import { ChevronRightIcon, ChecklistIcon, ParkingIcon, TrainIcon } from './Icons'
 import { Meter, StatusBadge } from './ui'
 
-// '252분'처럼 큰 숫자는 읽기 어려우므로 60분 이상은 시간으로 바꿔 씁니다.
-const untilText = (minutes: number) => {
-  if (minutes < 1) return '지금 출발'
-  if (minutes < 60) return `${minutes}분 후 출발`
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-  return rest ? `${hours}시간 ${rest}분 후 출발` : `${hours}시간 후 출발`
-}
-
 export function Dashboard({ compact }: { compact?: boolean }) {
   const { setTab, terminal, train, parking, checklist } = useApp()
+  const { t, lang, number } = useI18n()
   const now = useNow(30000)
 
   const nowKey = useMemo(() => kstNowKey(), [now])
@@ -34,29 +27,51 @@ export function Dashboard({ compact }: { compact?: boolean }) {
   const parkingStatus = !totalCapacity ? '미운영' : remainRate >= 25 ? '여유' : remainRate >= 10 ? '보통' : '혼잡'
 
   const today = new Date(now)
-  const dateLabel = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }).format(today)
+  const dateLabel = new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : 'en-US', {
+    month: 'long',
+    day: 'numeric',
+    weekday: 'short',
+  }).format(today)
+  const termLabel = t(terminal === 'T1' ? 'common.terminal1' : 'common.terminal2')
 
   const trainLabel = train.state === 'loading' ? '--:--' : (shown?.depart ?? '--:--')
-  const parkingLabel = parking.state === 'loading' ? '—' : totalAvailable.toLocaleString()
+  const parkingLabel = parking.state === 'loading' ? '—' : number(totalAvailable)
+
+  // '252분'처럼 큰 숫자는 읽기 어려우므로 60분 이상은 시간으로 바꿔 씁니다.
+  const untilText = (mins: number) => {
+    if (mins < 1) return t('dash.soon')
+    if (mins < 60) return lang === 'ko' ? `${mins}분 후 출발` : `in ${mins} min`
+    const hours = Math.floor(mins / 60)
+    const rest = mins % 60
+    return lang === 'ko'
+      ? rest
+        ? t('dash.departsInHm', { h: hours, m: rest })
+        : t('dash.departsInH', { h: hours })
+      : rest
+        ? `in ${hours}h ${rest}m`
+        : `in ${hours}h`
+  }
 
   // 다른 탭에서는 큰 카드 대신 한 줄 요약만 남깁니다(같은 숫자를 두 번 크게 보이지 않도록).
   if (compact) {
     return (
-      <section className="today today-compact" aria-label="오늘의 인천공항 요약">
+      <section className="today today-compact" aria-label={t('dash.today')}>
         <div className="strip">
           <button type="button" className="strip-cell tap" onClick={() => setTab('train')}>
-            <span>다음 철도</span>
+            <span>{t('tab.train')}</span>
             <b>{trainLabel}</b>
           </button>
           <button type="button" className="strip-cell tap" onClick={() => setTab('parking')}>
-            <span>{terminal} 주차</span>
+            <span>
+              {terminal} {t('dash.parking')}
+            </span>
             <b>
               {parkingLabel}
-              <em>면</em>
+              <em>{t('dash.spaces')}</em>
             </b>
           </button>
           <button type="button" className="strip-cell tap" onClick={() => setTab('check')}>
-            <span>출국 준비</span>
+            <span>{t('dash.check')}</span>
             <b>
               {checklist.completed}/{checklist.items.length}
             </b>
@@ -69,10 +84,9 @@ export function Dashboard({ compact }: { compact?: boolean }) {
   return (
     <section className="today" aria-labelledby="today-title">
       <div className="today-head">
-        <h2 id="today-title">오늘의 인천공항</h2>
+        <h2 id="today-title">{t('dash.title')}</h2>
         <p className="today-meta">
-          {dateLabel}
-          {terminal === 'T1' ? ' · 제1터미널' : ' · 제2터미널'}
+          {dateLabel} · {termLabel}
         </p>
       </div>
 
@@ -82,29 +96,40 @@ export function Dashboard({ compact }: { compact?: boolean }) {
           type="button"
           className="bento bento-a tap"
           onClick={() => setTab('train')}
-          aria-label={shown ? `공항철도 다음 출발 ${shown.depart}, ${shown.type}. 공항철도 탭 열기` : '공항철도 탭 열기'}
+          aria-label={
+            shown
+              ? t('dash.openTrainAt', {
+                  time: shown.depart,
+                  type: shown.type === '직행' ? t('train.express') : t('train.commuter'),
+                })
+              : t('dash.openTrain')
+          }
         >
           <span className="bento-head">
             <span className="tile" data-on-dark="true" aria-hidden="true">
               <TrainIcon size={17} />
             </span>
-            <span className="bento-label">다음 공항철도</span>
-            {shown && <span className="kind" data-type={shown.type}>{shown.type}</span>}
+            <span className="bento-label">{t('dash.nextTrain')}</span>
+            {shown && (
+              <span className="kind" data-type={shown.type}>
+                {shown.type === '직행' ? t('train.express') : t('train.commuter')}
+              </span>
+            )}
           </span>
 
           <span className="bento-value">
-            {train.state === 'loading' && !shown ? '--:--' : shown?.depart ?? '--:--'}
-            <em className="unit">서울역 출발</em>
+            {train.state === 'loading' && !shown ? '--:--' : (shown?.depart ?? '--:--')}
+            <em className="unit">{t('dash.fromSeoul')}</em>
           </span>
 
           <span className="bento-sub">
             {train.state === 'loading'
-              ? '운행 정보를 불러오는 중'
+              ? t('dash.loadingTrain')
               : ended
-                ? `오늘 운행 종료 · 첫차 ${first?.depart ?? '05:20'}`
+                ? t('dash.trainsEnded', { time: first?.depart ?? '05:20' })
                 : minutes <= 0
-                  ? `지금 출발 · ${shown?.number ?? ''}`
-                  : `${untilText(minutes)} · 도착 ${shown?.arrive ?? '-'}`}
+                  ? t('dash.departsNow', { no: shown?.number ?? '' })
+                  : `${untilText(minutes)} · ${shown?.arrive ?? '-'}`}
           </span>
         </button>
 
@@ -113,26 +138,28 @@ export function Dashboard({ compact }: { compact?: boolean }) {
           type="button"
           className="bento bento-b tap"
           onClick={() => setTab('parking')}
-          aria-label={`${terminal} 주차 잔여 ${totalAvailable}면. 주차장 탭 열기`}
+          aria-label={t('dash.openParking', { terminal, n: number(totalAvailable) })}
         >
           <span className="bento-head">
             <span className="tile" aria-hidden="true">
               <ParkingIcon size={17} />
             </span>
-            <span className="bento-label">{terminal} 주차</span>
+            <span className="bento-label">
+              {terminal} {t('dash.parking')}
+            </span>
             {parking.state !== 'loading' && <StatusBadge status={parkingStatus} />}
           </span>
 
           <span className="bento-value">
-            {parking.state === 'loading' ? '—' : totalAvailable.toLocaleString()}
-            <em className="unit">면</em>
+            {parking.state === 'loading' ? '—' : number(totalAvailable)}
+            <em className="unit">{t('dash.spaces')}</em>
           </span>
 
           <Meter value={parking.state === 'loading' ? 0 : remainRate} />
           <span className="bento-sub">
             {parking.state === 'loading'
-              ? '잔여 주차면 확인 중'
-              : `잔여율 ${remainRate}% · ${parking.data.length}곳`}
+              ? t('dash.checkingParking')
+              : t('dash.remainRate', { rate: remainRate, n: parking.data.length })}
           </span>
         </button>
 
@@ -142,31 +169,33 @@ export function Dashboard({ compact }: { compact?: boolean }) {
             type="button"
             className="bento-main tap"
             onClick={() => setTab('check')}
-            aria-label={`출국 준비 ${checklist.completed}/${checklist.items.length} 완료. 출국 준비 탭 열기`}
+            aria-label={t('dash.openCheck', { done: checklist.completed, total: checklist.items.length })}
           >
             <span className="bento-head">
               <span className="tile" aria-hidden="true">
                 <ChecklistIcon size={17} />
               </span>
-              <span className="bento-label">출국 준비</span>
+              <span className="bento-label">{t('dash.check')}</span>
               <span className="bento-count">{checklist.rate}%</span>
             </span>
 
             <span className="bento-value">
               {checklist.completed}
-              <em className="unit">/{checklist.items.length} 완료</em>
+              <em className="unit">
+                /{checklist.items.length} {t('dash.done')}
+              </em>
             </span>
 
             <Meter value={checklist.rate} />
             <span className="bento-sub">
               {checklist.items.length - checklist.completed > 0
-                ? `남은 항목 ${checklist.items.length - checklist.completed}개`
-                : '모든 항목을 확인했어요'}
+                ? t('dash.remaining', { n: checklist.items.length - checklist.completed })
+                : t('dash.allDone')}
             </span>
           </button>
 
           <button type="button" className="bento-link tap" onClick={() => setTab('check', 'partners')}>
-            라운지 · eSIM 준비
+            {t('dash.partners')}
             <ChevronRightIcon size={13} />
           </button>
         </div>

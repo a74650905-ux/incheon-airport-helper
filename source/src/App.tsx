@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { I18nProvider, useI18n } from './i18n'
 import { AppDataProvider, useApp } from './state/appData'
 import { TABS, TopBar } from './components/TopBar'
 import { Dashboard } from './components/Dashboard'
@@ -11,6 +12,7 @@ import { SiteFooter } from './components/SiteFooter'
 
 function Shell() {
   const { tab, setTab, navAnchor, navSeq } = useApp()
+  const { t } = useI18n()
 
   // 탭을 바꾸면 화면 맨 위(대시보드)로, 특정 위치를 지정했으면 그 위치로 이동합니다.
   useEffect(() => {
@@ -23,7 +25,7 @@ function Shell() {
   return (
     <>
       <a className="skip-link" href="#main">
-        본문으로 바로가기
+        {t('common.skip')}
       </a>
 
       <TopBar />
@@ -40,8 +42,8 @@ function Shell() {
         <SiteFooter />
       </main>
 
-      <nav className="tabbar" aria-label="주요 메뉴">
-        {TABS.map(({ id, label, Icon }) => (
+      <nav className="tabbar" aria-label={t('tabs.aria')}>
+        {TABS.map(({ id, labelKey, Icon }) => (
           <button
             key={id}
             type="button"
@@ -52,7 +54,7 @@ function Shell() {
             <span className="tab-icon">
               <Icon size={20} />
             </span>
-            <span className="tab-label">{label}</span>
+            <span className="tab-label">{t(labelKey)}</span>
           </button>
         ))}
       </nav>
@@ -62,8 +64,10 @@ function Shell() {
 
 export default function App() {
   return (
-    <AppDataProvider>
-      <Shell />
-    </AppDataProvider>
+    <I18nProvider>
+      <AppDataProvider>
+        <Shell />
+      </AppDataProvider>
+    </I18nProvider>
   )
 }

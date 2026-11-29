@@ -2,6 +2,7 @@
 // 데이터: Cloudflare Worker(/api/weather) → MET Norway Locationforecast 2.0 (CC BY 4.0 / NLOD 2.0).
 // 받지 못하면 예시 값으로 채우지 않고 안내와 다시 시도만 보여 줍니다.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { CITY_EN, useI18n } from '../i18n'
 import { WEATHER_CITIES, fetchWeather } from '../services/airportData'
 import type { Weather } from '../services/airportData'
 import { useNow } from '../state/appData'
@@ -12,7 +13,32 @@ const CLIENT_TTL = 10 * 60 * 1000
 
 type Load = { data: Weather | null; state: 'loading' | 'live' | 'error'; error?: string }
 
+/** Worker 가 한국어로 주는 날씨 이름을 영문 화면에서 같은 뜻으로 보여 줍니다. */
+function conditionText(group: string, fallback: string, lang: 'ko' | 'en', t: (key: string) => string) {
+  if (lang === 'ko' || !group) return fallback
+  const key =
+    group === 'clear'
+      ? 'wx.condClear'
+      : group === 'partly'
+        ? 'wx.condPartly'
+        : group === 'cloud'
+          ? 'wx.condCloud'
+          : group === 'fog'
+            ? 'wx.condFog'
+            : group === 'rain'
+              ? 'wx.condRain'
+              : group === 'sleet'
+                ? 'wx.condSleet'
+                : group === 'snow'
+                  ? 'wx.condSnow'
+                  : group === 'thunder'
+                    ? 'wx.condThunder'
+                    : ''
+  return key ? t(key) : fallback
+}
+
 export function WeatherSection() {
+  const { t, lang } = useI18n()
   const [code, setCode] = useState('icn')
   const [load, setLoad] = useState<Load>({ data: null, state: 'loading' })
   const cache = useRef(new Map<string, { at: number; data: Weather }>())
@@ -46,14 +72,23 @@ export function WeatherSection() {
   const weather = load.data
   const busy = load.state === 'loading'
 
+  const cityLabel = (cityCode: string, fallback: string) => (lang === 'en' ? CITY_EN[cityCode] ?? fallback : fallback)
+  const dayLabel = (label: string, date: string) => {
+    if (label === '오늘') return t('wx.today')
+    if (label === '내일') return t('wx.tomorrow')
+    if (lang === 'ko') return label
+    const weekday = new Date(`${date}T12:00:00Z`)
+    return Number.isNaN(weekday.getTime())
+      ? label
+      : new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(weekday)
+  }
+
   return (
     <section className="weather" aria-labelledby="weather-title">
       <div className="panel-head">
         <div className="panel-head-main">
-          <h2 id="weather-title">인천공항 · 도착지 날씨</h2>
-          <p className="panel-meta">
-            {busy && !weather ? '예보를 불러오는 중' : '도시를 누르면 현재 날씨와 5일 예보를 봅니다'}
-          </p>
+          <h2 id="weather-title">{t('wx.title')}</h2>
+          <p className="panel-meta">{busy && !weather ? t('wx.metaLoading') : t('wx.metaHint')}</p>
         </div>
         <button
           type="button"
@@ -61,14 +96,14 @@ export function WeatherSection() {
           onClick={() => run(code, true)}
           disabled={busy}
           aria-busy={busy}
-          aria-label="날씨 새로고침"
-          title="새로고침"
+          aria-label={t('wx.refresh')}
+          title={t('common.refresh')}
         >
           <RefreshIcon size={17} className={busy ? 'spin' : undefined} />
         </button>
       </div>
 
-      <div className="chip-row" role="group" aria-label="도시 선택">
+      <div className="chip-row" role="group" aria-label={t('wx.cityAria')}>
         {WEATHER_CITIES.map((city) => (
           <button
             key={city.code}
@@ -77,7 +112,7 @@ export function WeatherSection() {
             aria-pressed={city.code === code}
             onClick={() => setCode(city.code)}
           >
-            {city.name}
+            {cityLabel(city.code, city.name)}
           </button>
         ))}
       </div>
@@ -86,9 +121,9 @@ export function WeatherSection() {
         <div className="alert" role="alert">
           <AlertIcon size={17} />
           <p>
-            날씨 예보를 불러오지 못했어요.{' '}
+            {t('wx.fail')}{' '}
             <button type="button" onClick={() => run(code, true)}>
-              다시 시도
+              {t('common.retry')}
             </button>
           </p>
         </div>
@@ -103,40 +138,40 @@ export function WeatherSection() {
             <div className="wx-now" aria-live="polite">
               <div className="wx-now-main">
                 <p className="wx-place">
-                  {weather.city.name}
-                  <span>{weather.city.country}</span>
+                  {cityLabel(weather.city.code, weather.city.name)}
+                  <span>{lang === 'en' ? countryEn(weather.city.country) : weather.city.country}</span>
                 </p>
                 <p className="wx-temp">
                   {weather.now.temperature === null ? '—' : Math.round(weather.now.temperature)}
                   <span>°C</span>
                 </p>
                 <p className="wx-cond">
-                  {weather.now.condition}
+                  {conditionText(weather.now.group, weather.now.condition, lang, t)}
                   {weather.now.symbol && <code className="wx-code">{weather.now.symbol}</code>}
                 </p>
               </div>
               <WeatherGlyph group={weather.now.group} night={weather.now.night} size={52} />
               <p className="wx-meta">
-                <span>현지 {localClock(weather.city.timeZone, nowMs, weather.localTime)}</span>
+                <span>{t('wx.localTime', { time: localClock(weather.city.timeZone, nowMs, weather.localTime) })}</span>
                 {weather.now.windSpeed !== null && (
-                  <span>
-                    바람 {weather.now.windFrom ? weather.now.windFrom + ' ' : ''}
-                    {weather.now.windSpeed} m/s
-                  </span>
+                  <span>{t('wx.wind', { dir: weather.now.windFrom ? weather.now.windFrom + ' ' : '', speed: weather.now.windSpeed })}</span>
                 )}
-                {weather.now.humidity !== null && <span>습도 {weather.now.humidity}%</span>}
+                {weather.now.humidity !== null && <span>{t('wx.humidity', { n: weather.now.humidity })}</span>}
               </p>
             </div>
 
             <ol className="wx-days">
               {weather.daily.map((day) => (
                 <li className="wxd" key={day.date} data-today={day.label === '오늘'}>
-                  <span className="wxd-label">{day.label}</span>
-                  <span className="wxd-glyph" aria-label={day.condition}>
+                  <span className="wxd-label">{dayLabel(day.label, day.date)}</span>
+                  <span className="wxd-glyph" aria-label={conditionText(day.group, day.condition, lang, t)}>
                     <WeatherGlyph group={day.group} night={day.night} size={20} />
                   </span>
-                  <span className="wxd-cond">{day.condition}</span>
-                  <span className="wxd-range" aria-label={`최저 ${Math.round(day.min)}도 최고 ${Math.round(day.max)}도`}>
+                  <span className="wxd-cond">{conditionText(day.group, day.condition, lang, t)}</span>
+                  <span
+                    className="wxd-range"
+                    aria-label={t('wx.range', { min: Math.round(day.min), max: Math.round(day.max) })}
+                  >
                     <span>{Math.round(day.min)}°</span>
                     <i aria-hidden="true">/</i>
                     <b>{Math.round(day.max)}°</b>
@@ -147,9 +182,15 @@ export function WeatherSection() {
           </div>
 
           <p className="wx-src">
-            Data from <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a> (CC BY 4.0 ·{' '}
-            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">라이선스</a>) ·
-            예보 갱신 {updatedLabel(weather.updatedAt)} KST · 오늘 최저·최고는 지금 이후 예보 기준입니다
+            Data from{' '}
+            <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">
+              MET Norway
+            </a>{' '}
+            (CC BY 4.0 ·{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+              {t('footer.licence')}
+            </a>
+            ) · {t('wx.source', { time: updatedLabel(weather.updatedAt, lang) })}
           </p>
         </>
       )}
@@ -157,11 +198,28 @@ export function WeatherSection() {
   )
 }
 
+function countryEn(country: string) {
+  const map: Record<string, string> = {
+    대한민국: 'Korea',
+    홍콩: 'Hong Kong',
+    일본: 'Japan',
+    대만: 'Taiwan',
+    태국: 'Thailand',
+    베트남: 'Vietnam',
+    싱가포르: 'Singapore',
+    인도네시아: 'Indonesia',
+    프랑스: 'France',
+    영국: 'UK',
+    미국: 'USA',
+  }
+  return map[country] ?? country
+}
+
 // 예보 갱신 시각(UTC ISO)을 한국 시각으로 읽기 좋게 바꿉니다.
-function updatedLabel(iso: string) {
+function updatedLabel(iso: string, lang: 'ko' | 'en') {
   const time = Date.parse(iso)
-  if (!Number.isFinite(time)) return '확인 중'
-  return new Intl.DateTimeFormat('ko-KR', {
+  if (!Number.isFinite(time)) return lang === 'ko' ? '확인 중' : 'checking'
+  return new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : 'en-GB', {
     timeZone: 'Asia/Seoul',
     month: 'long',
     day: 'numeric',

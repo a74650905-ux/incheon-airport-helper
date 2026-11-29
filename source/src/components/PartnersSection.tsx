@@ -3,6 +3,7 @@
 // 세시간전(3hoursahead.com) 스튜디오에서 발급한 실제 제휴 단축 링크 3종을 연결했습니다.
 // 링크·rel·대가성 고지문·안내 문구는 이전 버전과 같습니다. 링크를 바꿀 때는 PARTNER_LINKS 의 url 만 교체합니다.
 import type { ComponentType } from 'react'
+import { useI18n } from '../i18n'
 import { ArrowUpRightIcon, InfoIcon, LoungeIcon, SignalIcon, TrainIcon } from './Icons'
 
 type Partner = { id: 'lounge' | 'train' | 'esim'; title: string; desc: string; url: string }
@@ -13,54 +14,47 @@ const PARTNER_ICONS: Record<Partner['id'], ComponentType<{ size?: number }>> = {
   esim: SignalIcon,
 }
 
-const PARTNER_LINKS: Partner[] = [
-  {
-    id: 'lounge',
-    title: '공항 라운지',
-    desc: '인천·김포·김해 공항 라운지 1인 이용권',
-    url: 'https://3ha.in/r/974294',
-  },
-  {
-    id: 'train',
-    title: '직통열차',
-    desc: '서울역 ↔ 인천공항 AREX 직통열차 편도',
-    url: 'https://3ha.in/r/974313',
-  },
-  {
-    id: 'esim',
-    title: '해외 eSIM',
-    desc: '전세계 130여 개국 데이터 eSIM',
-    url: 'https://3ha.in/r/974302',
-  },
-]
+const PARTNER_URLS: Record<Partner['id'], string> = {
+  lounge: 'https://3ha.in/r/974294',
+  train: 'https://3ha.in/r/974313',
+  esim: 'https://3ha.in/r/974302',
+}
+
+const PARTNER_KEYS: Record<Partner['id'], { title: string; desc: string }> = {
+  lounge: { title: 'partner.lounge', desc: 'partner.loungeDesc' },
+  train: { title: 'partner.train', desc: 'partner.trainDesc' },
+  esim: { title: 'partner.esim', desc: 'partner.esimDesc' },
+}
+
+const ORDER: Partner['id'][] = ['lounge', 'train', 'esim']
 
 export function PartnersSection() {
+  const { t } = useI18n()
   return (
     <section className="partners" aria-labelledby="partner-title">
-      <h2 id="partner-title">공항 출발 전 준비</h2>
+      <h2 id="partner-title">{t('partner.title')}</h2>
       <p className="partner-disclosure">
         <InfoIcon size={14} />
-        <span>
-          이 영역은 제휴 링크 안내입니다. 링크를 통해 예약·구매하시면 일정액의 수수료를 받을 수 있으며, 이용 가격은
-          같습니다.
-        </span>
+        <span>{t('partner.disclosure')}</span>
       </p>
       <ul className="partner-list">
-        {PARTNER_LINKS.map((item) => {
-          const Glyph = PARTNER_ICONS[item.id]
+        {ORDER.map((id) => {
+          const Glyph = PARTNER_ICONS[id]
+          const keys = PARTNER_KEYS[id]
+          const url = PARTNER_URLS[id]
           return (
-            <li key={item.id}>
-              {item.url ? (
-                <a className="partner-card tap" href={item.url} target="_blank" rel="noopener noreferrer sponsored">
+            <li key={id}>
+              {url ? (
+                <a className="partner-card tap" href={url} target="_blank" rel="noopener noreferrer sponsored">
                   <span className="partner-icon" aria-hidden="true">
                     <Glyph size={20} />
                   </span>
                   <span className="partner-text">
-                    <strong>{item.title}</strong>
-                    <small>{item.desc}</small>
+                    <strong>{t(keys.title)}</strong>
+                    <small>{t(keys.desc)}</small>
                   </span>
                   <span className="partner-go">
-                    바로가기
+                    {t('partner.go')}
                     <ArrowUpRightIcon size={13} />
                   </span>
                 </a>
@@ -70,17 +64,17 @@ export function PartnersSection() {
                     <Glyph size={20} />
                   </span>
                   <span className="partner-text">
-                    <strong>{item.title}</strong>
-                    <small>{item.desc}</small>
+                    <strong>{t(keys.title)}</strong>
+                    <small>{t(keys.desc)}</small>
                   </span>
-                  <span className="partner-state">준비 중</span>
+                  <span className="partner-state">{t('partner.pending')}</span>
                 </div>
               )}
             </li>
           )
         })}
       </ul>
-      <p className="partner-note">예약·결제 조건 및 환불 규정은 이동한 제휴사 페이지에서 확인해 주세요.</p>
+      <p className="partner-note">{t('partner.note')}</p>
     </section>
   )
 }
