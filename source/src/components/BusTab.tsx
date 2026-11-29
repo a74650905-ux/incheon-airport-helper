@@ -89,9 +89,13 @@ export function BusTab() {
   }
 
   const hintOf = (route: BusRoute) => {
-    const { table } = timetableOf(route)
+    const { table, other } = timetableOf(route)
     const times = table.weekday.length ? table.weekday : table.weekend
-    if (!times.length) return t('bus.noTimesShort')
+    if (!times.length) {
+      // 이 터미널 시간표만 비어 있는 노선은 어느 터미널에 있는지 알려 줍니다.
+      if (hasTimetable(other)) return t('bus.otherHint', { terminal: terminal === 'T1' ? 'T2' : 'T1' })
+      return t('bus.noTimesShort')
+    }
     const headway = busHeadway(times)
     return headway ? t('bus.every', { n: headway }) : t('bus.runCount', { n: times.length })
   }

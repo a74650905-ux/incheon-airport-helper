@@ -103,6 +103,7 @@ const STRINGS: Record<string, Pair> = {
   'bus.every': ['약 {n}분 간격', 'about every {n} min'],
   'bus.runCount': ['하루 {n}회', '{n} runs a day'],
   'bus.noTimesShort': ['시간표 미제공', 'no timetable'],
+  'bus.otherHint': ['{terminal} 시간표만 제공', '{terminal} timetable only'],
   'bus.timesLead': ['{terminal} 출발 시간표 · 평일 {n}회', '{terminal} departures · {n} weekday runs'],
   'bus.weekday': ['평일', 'Weekday'],
   'bus.weekend': ['주말·공휴일', 'Weekend / holiday'],
