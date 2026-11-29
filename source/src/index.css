@@ -1802,7 +1802,7 @@ svg {
 }
 .coat-term {
   padding: 9px 10px;
-  border: 1px solid transparent;
+  border: 1px solid var(--line);
   border-radius: 12px;
 }
 .coat-term[data-active='true'] {

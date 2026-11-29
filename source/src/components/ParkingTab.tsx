@@ -26,6 +26,23 @@ const PARKING_GUIDE_URL: Record<Terminal, string> = {
  * 출처: 인천공항 공식 주차장 안내도(단기주차장은 여객터미널에 붙어 있고, 장기주차장·주차타워·
  * 예약주차장은 떨어져 있어 셔틀버스로 이동) + 공항 셔틀버스 노선 안내(공항 01·02·03·04).
  */
+/**
+ * 주차장 이름은 공공데이터에 국문만 있습니다(단기주차장지상1층 등).
+ * 영문 화면에서는 같은 뜻의 영문 표기로 바꿔 적고, 모르는 이름은 그대로 둡니다.
+ */
+function lotName(name: string, lang: 'ko' | 'en'): string {
+  if (lang === 'ko') return name
+  const short = name.match(/^단기주차장(지하|지상)(.+?)층$/)
+  if (short) return `Short-term ${short[1] === '지하' ? 'B-' : ''}${short[2]}F`
+  const tower = name.match(/^(P\d)\s*장기주차타워$/)
+  if (tower) return `${tower[1]} parking tower`
+  if (name.includes('장기주차타워')) return 'Parking tower'
+  if (name.includes('예약')) return 'Reserved lot'
+  if (name.includes('단기')) return 'Short-term lot'
+  if (name.includes('장기')) return 'Long-term lot'
+  return name
+}
+
 function guideFor(name: string, terminal: Terminal): { place: string; access: string } {
   if (name.includes('예약')) {
     return terminal === 'T1'
@@ -53,7 +70,7 @@ function guideFor(name: string, terminal: Terminal): { place: string; access: st
 
 export function ParkingTab() {
   const { parking, terminal } = useApp()
-  const { t, number } = useI18n()
+  const { t, number, lang } = useI18n()
 
   const total = useMemo(() => parking.data.reduce((sum, x) => sum + x.available, 0), [parking.data])
   const capacity = useMemo(() => parking.data.reduce((sum, x) => sum + x.total, 0), [parking.data])
@@ -155,7 +172,7 @@ export function ParkingTab() {
               <article className="lot-row" key={item.name}>
                 <div className="lot-main">
                   <div className="lot-name">
-                    <h3>{item.name}</h3>
+                    <h3>{lotName(item.name, lang)}</h3>
                     <p className="lot-place">
                       <MapPinIcon size={12} />
                       <span>

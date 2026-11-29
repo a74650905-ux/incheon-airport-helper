@@ -146,7 +146,9 @@ export function facilityName(facility: Facility, lang: 'ko' | 'en'): string {
 }
 
 export function facilityLoc(facility: Facility, lang: 'ko' | 'en'): string {
-  return lang === 'en' ? facility.locEn || facility.loc : facility.loc
+  if (lang === 'ko') return facility.loc
+  // 공공데이터 영문 위치는 쉼표 뒤 띄어쓰기가 빠진 곳이 있습니다('Terminal 2,Check-In Hall').
+  return facility.locEn ? facility.locEn.replace(/,(?=\S)/g, ', ') : facility.loc
 }
 
 export function facilityCategory(facility: Facility, lang: 'ko' | 'en'): string {
