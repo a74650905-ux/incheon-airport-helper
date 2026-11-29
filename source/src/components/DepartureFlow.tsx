@@ -223,20 +223,20 @@ export function DepartureFlow() {
               </div>
               {step.detail && <p>{step.detail}</p>}
               {step.place && <p className="fl-place">{step.place}</p>}
+              {step.key === 'pharmacy' && pharmacy && (
+                <button
+                  type="button"
+                  className="fl-more tap"
+                  onClick={() => {
+                    setFacilityQuery('약국')
+                    setTab('facility')
+                  }}
+                >
+                  {t('map.nearMore')}
+                  <ChevronRightIcon size={12} />
+                </button>
+              )}
             </div>
-            {step.key === 'pharmacy' && pharmacy && (
-              <button
-                type="button"
-                className="fl-more tap"
-                onClick={() => {
-                  setFacilityQuery('약국')
-                  setTab('facility')
-                }}
-                aria-label={t('map.nearMore')}
-              >
-                <ChevronRightIcon size={14} />
-              </button>
-            )}
           </li>
         ))}
       </ol>
