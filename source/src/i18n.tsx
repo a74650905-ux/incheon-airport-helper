@@ -111,6 +111,7 @@ const STRINGS: Record<string, Pair> = {
   'bus.noTimes': ['상세 시간표 미제공(첫차·막차만 안내)', 'No full timetable (first and last bus only)'],
   'bus.otherTerminal': ['이 터미널 운행 정보가 없습니다. 위의 {terminal} 버튼을 누르면 시간표를 볼 수 있습니다.', 'No departures listed for this terminal. Switch to {terminal} above to see its timetable.'],
   'bus.partialTimes': ['※ 공공데이터에 등록된 시각만 표시합니다. 전체 시간표는 제공되지 않습니다.', '※ Only the times listed in the open data are shown; the full timetable is not provided.'],
+  'bus.partialShort': ['일부 시각만', 'partial times'],
   'bus.afterMidnight': ['* 표시된 시각은 자정 이후(다음 날) 출발입니다.', '* Departs after midnight (next day).'],
   'bus.timesNote': ['공공데이터에 등록된 출발 시각입니다. 도로 상황·노선 사정에 따라 달라질 수 있으니 예매처에서 한 번 더 확인하세요.', 'Departure times as listed in the open data. Times may change with traffic and route conditions — check with the operator before you travel.'],
   'bus.timesAria': ['{route} 노선 출발 시간표', 'Departure timetable for route {route}'],

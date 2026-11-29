@@ -157,6 +157,9 @@ export const hoursLabel = (raw?: string) => {
 }
 
 const pad2 = (value: string) => value.padStart(2, '0')
+// 공공데이터의 '0000' 은 첫차·막차 값이 비어 있다는 표시입니다(203·302 등 실측 확인).
+// 00:00 첫차처럼 보이지 않도록 '-' 로 바꿉니다.
+const firstLabel = (value?: string) => (String(value ?? '').trim().replace(/[^0-9]/g, '') === '0000' ? '-' : hhmm(value))
 // ── 버스 출발 시간표 파싱 ────────────────────────────────────────────────
 // 원본은 '0510, 0540, 0720' 처럼 쉼표로 구분된 4자리 시각입니다. 184개 노선 전체를 확인한 결과
 // 구분자는 쉼표뿐이고 값은 모두 4자리 숫자지만, '2400'·'2420'처럼 자정을 넘긴 시각이 14곳에 있습니다.
@@ -300,8 +303,8 @@ export async function fetchBusRoutes(): Promise<{ data: BusRoute[]; example: boo
         region: [areaName, detail].filter(Boolean).join(' · '),
         airportFirst: hhmm(item.toawfirst),
         airportLast: hhmm(item.toawlast),
-        t1First: hhmm(item.t1endfirst),
-        t2First: hhmm(item.t2endfirst),
+        t1First: firstLabel(item.t1endfirst),
+        t2First: firstLabel(item.t2endfirst),
         fare: fares.length === 0 ? '' : fares.length === 1 ? fares[0].toLocaleString() : Math.min(...fares).toLocaleString() + '~' + Math.max(...fares).toLocaleString(),
         busClass: item.busclass ?? '',
         areaName,

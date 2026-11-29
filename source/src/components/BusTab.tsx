@@ -97,7 +97,9 @@ export function BusTab() {
       return t('bus.noTimesShort')
     }
     const headway = busHeadway(times)
-    return headway ? t('bus.every', { n: headway }) : t('bus.runCount', { n: times.length })
+    if (headway) return t('bus.every', { n: headway })
+    // 시각이 2개뿐이면 '하루 2회'가 아니라 '일부 시각만'이라고 밝힙니다.
+    return times.length <= 2 ? t('bus.partialShort') : t('bus.runCount', { n: times.length })
   }
 
   const timeList = (times: number[], route: string, kind: string) => (
