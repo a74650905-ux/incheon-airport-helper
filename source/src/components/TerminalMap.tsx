@@ -88,7 +88,7 @@ export function TerminalMap() {
           <h2 id="tmap-title">{t('map.title')}</h2>
           <p className="panel-meta">
             <span className="dot" data-tone="live" aria-hidden="true" />
-            {terminalName(terminalId)} · {t('map.meta')}
+            {t(terminal === 'T1' ? 'common.terminal1' : 'common.terminal2')} · {t('map.meta')}
           </p>
         </div>
         <a className="btn-icon tap" href={GEOMAP[terminal]} target="_blank" rel="noopener noreferrer" title={t('map.official')} aria-label={t('map.official')}>
@@ -107,7 +107,7 @@ export function TerminalMap() {
           {/* 터미널 건물 */}
           <rect className="tm-shell" x="6" y="6" width="206" height="238" rx="14" />
           <text className="tm-cap" x="18" y="24">
-            {terminal} · {terminalName(terminalId)}
+            {terminal} · {lang === 'ko' ? terminalName(terminalId) : `Terminal ${terminal === 'T1' ? '1' : '2'}`}
           </text>
 
           {FLOORS.map((item, i) => {
@@ -274,7 +274,7 @@ export function TerminalMap() {
                 {near.items.map((item) => (
                   <li key={item.sn}>
                     <span className="tmap-rail" aria-hidden="true">
-                      <b>{item.floor ? floorLabel(item.floor) : terminal}</b>
+                      <b>{item.floor ? floorText(item.floor, lang) : terminal}</b>
                     </span>
                     <span className="tmap-body">
                       <strong>{facilityName(item, lang)}</strong>
@@ -296,6 +296,12 @@ export function TerminalMap() {
       </div>
     </section>
   )
+}
+
+/** floorinfo(F3·B1)를 화면 언어에 맞게 적습니다. */
+function floorText(raw: string, lang: 'ko' | 'en') {
+  if (lang === 'ko') return floorLabel(raw)
+  return raw.toUpperCase()
 }
 
 /** 시설 목록에서 이 터미널·층의 개수를 세는 도우미(다른 화면에서도 사용). */

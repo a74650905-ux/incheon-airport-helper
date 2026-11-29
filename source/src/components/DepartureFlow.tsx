@@ -222,7 +222,7 @@ export function DepartureFlow() {
                 <span className="fl-cost">{step.cost === 'free' ? t('flow.costFree') : step.cost === 'paid' ? t('flow.costPaid') : t('flow.costOptional')}</span>
               </div>
               {step.detail && <p>{step.detail}</p>}
-              {step.place && step.key !== 'pharmacy' && <p className="fl-place">{step.place}</p>}
+              {step.place && <p className="fl-place">{step.place}</p>}
             </div>
             {step.key === 'pharmacy' && pharmacy && (
               <button

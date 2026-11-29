@@ -67,7 +67,7 @@ export function Dashboard({ compact }: { compact?: boolean }) {
             </span>
             <b>
               {parkingLabel}
-              <em>{t('dash.spaces')}</em>
+              <em>{lang === 'en' ? ' ' : ''}{t('dash.spaces')}</em>
             </b>
           </button>
           <button type="button" className="strip-cell tap" onClick={() => setTab('check')}>

@@ -154,7 +154,12 @@ export function WeatherSection() {
               <p className="wx-meta">
                 <span>{t('wx.localTime', { time: localClock(weather.city.timeZone, nowMs, weather.localTime) })}</span>
                 {weather.now.windSpeed !== null && (
-                  <span>{t('wx.wind', { dir: weather.now.windFrom ? weather.now.windFrom + ' ' : '', speed: weather.now.windSpeed })}</span>
+                  <span>
+                    {t('wx.wind', {
+                      dir: weather.now.windFrom ? windText(weather.now.windFrom, lang) + ' ' : '',
+                      speed: weather.now.windSpeed,
+                    })}
+                  </span>
                 )}
                 {weather.now.humidity !== null && <span>{t('wx.humidity', { n: weather.now.humidity })}</span>}
               </p>
@@ -196,6 +201,31 @@ export function WeatherSection() {
       )}
     </section>
   )
+}
+
+// Worker 는 바람 방향을 한국어 16방위로 줍니다. 영문 화면은 같은 방위를 영문 약어로 적습니다.
+const WIND_EN: Record<string, string> = {
+  북: 'N',
+  북북동: 'NNE',
+  북동: 'NE',
+  동북동: 'ENE',
+  동: 'E',
+  동남동: 'ESE',
+  남동: 'SE',
+  남남동: 'SSE',
+  남: 'S',
+  남남서: 'SSW',
+  남서: 'SW',
+  서남서: 'WSW',
+  서: 'W',
+  서북서: 'WNW',
+  북서: 'NW',
+  북북서: 'NNW',
+}
+
+function windText(direction: string, lang: 'ko' | 'en') {
+  if (lang === 'ko') return direction
+  return WIND_EN[direction] ?? direction
 }
 
 function countryEn(country: string) {

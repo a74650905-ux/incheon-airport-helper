@@ -16,7 +16,16 @@ import { EmptyState, ErrorNotice, PanelHead, Skeleton, SourceNote } from './ui'
 type TerminalFilter = 'all' | 'P01' | 'P03' | 'P02'
 type ZoneFilter = 'all' | 'N' | 'Y'
 
-const QUICK = ['약국', '환전', '라운지', '카페', '편의점', '수유실', '택배']
+// 자주 찾는 시설 — 화면 언어에 맞는 검색어로 바꿉니다(시설정보 영문 필드와 대조).
+const QUICK: { ko: string; en: string }[] = [
+  { ko: '약국', en: 'Pharmacy' },
+  { ko: '환전', en: 'Currency Exchange' },
+  { ko: '라운지', en: 'Lounge' },
+  { ko: '카페', en: 'Cafe' },
+  { ko: '편의점', en: 'Convenience' },
+  { ko: '수유실', en: 'Nursing' },
+  { ko: '택배', en: 'Delivery' },
+]
 
 const BASE_COUNT = 20
 const STEP = 100
@@ -116,7 +125,12 @@ export function FacilityTab() {
 
   const visible = rows.slice(0, limit)
   const remaining = rows.length - visible.length
-  const termLabel = term === 'all' ? t('fac.all') : terminalName(term)
+  const termLabel =
+    term === 'all'
+      ? t('fac.all')
+      : term === 'P02'
+        ? t('fac.concourse')
+        : t(term === 'P03' ? 'common.terminal2' : 'common.terminal1')
   const zoneLabel = zone === 'all' ? t('fac.zoneAll') : zone === 'Y' ? t('fac.zoneDuty') : t('fac.zoneGeneral')
   const loaded = facility.state !== 'loading'
   const checkedAt = facility.fetchedAt ? facility.fetchedAt.slice(0, 16) : ''
@@ -125,7 +139,7 @@ export function FacilityTab() {
     <>
       <span className="dot" data-tone={facility.state} aria-hidden="true" />
       {t(STATUS[facility.state])}
-      {loaded && facility.data.length > 0 && ` · ${number(facility.data.length)}${t('fac.resultUnit')}`}
+      {loaded && facility.data.length > 0 && ` · ${number(facility.data.length)}${lang === 'en' ? ' ' : ''}${t('fac.resultUnit')}`}
     </>
   )
 
@@ -151,11 +165,12 @@ export function FacilityTab() {
       </div>
 
       <div className="chip-row" role="group" aria-label={t('fac.quickAria')}>
-        {QUICK.map((keyword) => {
+        {QUICK.map((item) => {
+          const keyword = lang === 'en' ? item.en : item.ko
           const active = normalize(query.trim()) === normalize(keyword)
           return (
             <button
-              key={keyword}
+              key={item.ko}
               type="button"
               className="chip tap"
               aria-pressed={active}
@@ -181,7 +196,9 @@ export function FacilityTab() {
             onClick={() => setTerm(item.id as TerminalFilter)}
             title={item.label}
           >
-            {item.short === '탑승동' ? t('fac.concourse') : item.label}
+            {item.id === 'P02'
+              ? t('fac.concourse')
+              : t(item.id === 'P01' ? 'common.terminal1' : 'common.terminal2')}
             <span className="chip-count">{number(terminalCounts[item.id as TerminalFilter])}</span>
           </button>
         ))}
@@ -201,6 +218,7 @@ export function FacilityTab() {
       <p className="result-line" aria-live="polite">
         {query.trim() ? t('fac.resultQuery', { q: query.trim() }) : t('fac.resultPrefix', { term: termLabel })}
         <strong>{number(rows.length)}</strong>
+        {lang === 'en' ? ' ' : ''}
         {t('fac.resultUnit')}
         {zone !== 'all' && ` · ${zoneLabel}`}
         {remaining > 0 && t('fac.showing', { shown: number(visible.length) })}
