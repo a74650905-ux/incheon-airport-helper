@@ -1147,6 +1147,17 @@ svg {
   align-items: flex-end;
   text-align: right;
 }
+/* 좁은 화면에서는 노선 정보가 잘리지 않게 두 줄까지 보여 줍니다(행 높이는 내용에 맞춰 늘어납니다). */
+@media (max-width: 899px) {
+  .bus-meta {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow: hidden;
+    line-height: 1.45;
+  }
+}
 .bus-terminals span {
   display: inline-flex;
   align-items: baseline;
