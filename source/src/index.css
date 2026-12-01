@@ -3157,6 +3157,45 @@ a.partner-card:hover {
   }
 }
 
+/* ── 공식 주차대행(발렛) ────────────────────────────────────────────── */
+.valet-sub {
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.valet-free {
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+.valet-free h4 {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.valet-free p {
+  margin-top: 5px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.valet-free .valet-brands {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.valet-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.valet-links .fee-guide {
+  margin-top: 0;
+}
+
 /* ── 터미널 모식도 ─────────────────────────────────────────────────── */
 .tm-spine {
   stroke: var(--line-strong);
