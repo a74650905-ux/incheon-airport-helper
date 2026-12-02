@@ -2,11 +2,12 @@
 import { useI18n } from '../i18n'
 import { useApp } from '../state/appData'
 import type { DataState, TabId } from '../state/appData'
-import { BusIcon, ChecklistIcon, FacilityIcon, ParkingIcon, PlaneIcon, TrainIcon } from './Icons'
+import { BusIcon, ChecklistIcon, FacilityIcon, HomeIcon, ParkingIcon, PlaneIcon, TrainIcon } from './Icons'
 
 type TabDef = { id: TabId; labelKey: string; Icon: typeof BusIcon }
 
 export const TABS: TabDef[] = [
+  { id: 'home', labelKey: 'tab.home', Icon: HomeIcon },
   { id: 'bus', labelKey: 'tab.bus', Icon: BusIcon },
   { id: 'train', labelKey: 'tab.train', Icon: TrainIcon },
   { id: 'parking', labelKey: 'tab.parking', Icon: ParkingIcon },
@@ -55,7 +56,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="wrap topbar-inner">
-        <a className="brand" href="#main" aria-label={`${t('app.tagline')} — ${t('common.skip').split(' ')[0]}`}>
+        <button type="button" className="brand tap" onClick={() => setTab('home')} aria-label={t('app.tagline')}>
           <span className="brand-mark" aria-hidden="true">
             <PlaneIcon size={16} />
           </span>
@@ -63,7 +64,7 @@ export function TopBar() {
             <b className="brand-icn">ICN</b>
             {t('app.name')}
           </span>
-        </a>
+        </button>
 
         <nav className="topnav" aria-label={t('tabs.aria')}>
           {TABS.map(({ id, labelKey, Icon }) => (

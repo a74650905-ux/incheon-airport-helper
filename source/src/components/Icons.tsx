@@ -184,3 +184,31 @@ export const ClockIcon = (p: IconProps) => (
     <path d="M12 7.5V12l3 1.8" />
   </Icon>
 )
+
+export const HomeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3.5 10.5 12 3.5l8.5 7v9.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-9.5Z" />
+    <path d="M9.5 21.5v-6.5h5v6.5" />
+  </Icon>
+)
+
+export const ArrowLeftIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M19 12H5" />
+    <path d="m11.5 18.5-6.5-6.5 6.5-6.5" />
+  </Icon>
+)
+
+export const SunIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2.5v2" />
+    <path d="M12 19.5v2" />
+    <path d="m4.9 4.9 1.4 1.4" />
+    <path d="m17.7 17.7 1.4 1.4" />
+    <path d="M2.5 12h2" />
+    <path d="M19.5 12h2" />
+    <path d="m4.9 19.1 1.4-1.4" />
+    <path d="m17.7 6.3 1.4-1.4" />
+  </Icon>
+)

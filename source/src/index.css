@@ -3798,3 +3798,251 @@ a.partner-card:hover {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* =====================================================================
+   앱 입구 (HomeHub) — 글자 벽 대신 큼직한 컬러 메뉴 버튼 그리드
+   ===================================================================== */
+.hub {
+  padding: 6px 0 18px;
+}
+.hub-hero {
+  margin-bottom: 16px;
+}
+.hub-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hub-title {
+  font-size: clamp(21px, 4vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.hub-term-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.hub-sub {
+  margin-top: 5px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .hub-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+.hub-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  min-height: 152px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1.5px solid var(--hub-border, var(--line));
+  background: var(--hub-bg, #ffffff);
+  box-shadow: 0 2px 6px rgba(11, 20, 36, 0.04), 0 10px 24px -16px var(--hub-shadow, rgba(11, 20, 36, 0.18));
+  transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), border-color 180ms var(--ease);
+}
+.hub-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--hub-accent, var(--accent));
+  box-shadow: 0 6px 14px rgba(11, 20, 36, 0.06), 0 16px 32px -18px var(--hub-shadow, rgba(11, 20, 36, 0.28));
+}
+.hub-card.tap:active {
+  transform: scale(0.96);
+  box-shadow: 0 1px 3px rgba(11, 20, 36, 0.06);
+}
+
+.hub-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hub-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hub-accent, var(--accent));
+  color: #ffffff;
+  box-shadow: 0 6px 14px -6px var(--hub-shadow, rgba(0, 82, 204, 0.55));
+}
+.hub-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 58%;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--hub-border, var(--line));
+  color: var(--hub-ink, var(--ink));
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+  padding-right: 22px;
+}
+.hub-card-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.hub-card-desc {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.hub-card-arrow {
+  position: absolute;
+  right: 14px;
+  bottom: 15px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--hub-ink, var(--ink));
+}
+
+/* 버튼별 시그니처 컬러 테마 */
+.hub-blue {
+  --hub-accent: #2563eb;
+  --hub-ink: #1d4ed8;
+  --hub-border: #bfdbfe;
+  --hub-bg: linear-gradient(155deg, #ffffff 0%, #eff6ff 100%);
+  --hub-shadow: rgba(37, 99, 235, 0.35);
+}
+.hub-indigo {
+  --hub-accent: #4338ca;
+  --hub-ink: #3730a3;
+  --hub-border: #c7d2fe;
+  --hub-bg: linear-gradient(155deg, #ffffff 0%, #eef2ff 100%);
+  --hub-shadow: rgba(67, 56, 202, 0.35);
+}
+.hub-violet {
+  --hub-accent: #7c3aed;
+  --hub-ink: #6d28d9;
+  --hub-border: #ddd6fe;
+  --hub-bg: linear-gradient(155deg, #ffffff 0%, #f5f3ff 100%);
+  --hub-shadow: rgba(124, 58, 237, 0.35);
+}
+.hub-amber {
+  --hub-accent: #d97706;
+  --hub-ink: #b45309;
+  --hub-border: #fde68a;
+  --hub-bg: linear-gradient(155deg, #ffffff 0%, #fffbeb 100%);
+  --hub-shadow: rgba(217, 119, 6, 0.35);
+}
+.hub-emerald {
+  --hub-accent: #059669;
+  --hub-ink: #047857;
+  --hub-border: #a7f3d0;
+  --hub-bg: linear-gradient(155deg, #ffffff 0%, #ecfdf5 100%);
+  --hub-shadow: rgba(5, 150, 105, 0.35);
+}
+.hub-rose {
+  --hub-accent: #e11d48;
+  --hub-ink: #be123c;
+  --hub-border: #fecdd3;
+  --hub-bg: linear-gradient(155deg, #ffffff 0%, #fff1f2 100%);
+  --hub-shadow: rgba(225, 29, 72, 0.32);
+}
+
+.hub-hint {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── 상세 화면 상단 뒤로가기 바 ────────────────────────────────────── */
+.subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.subhead-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px 0 11px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--line-strong);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: var(--shadow-xs);
+  transition: transform 160ms var(--ease), border-color 160ms var(--ease), background 160ms var(--ease);
+}
+.subhead-back:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.subhead-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.subhead-bus { background: #2563eb; }
+.subhead-train { background: #4338ca; }
+.subhead-parking { background: #7c3aed; }
+.subhead-facility { background: #d97706; }
+.subhead-check { background: #059669; }
+
+/* 모바일 하단 탭바 6개 대응 (44px 이상 터치 영역 유지) */
+@media (max-width: 760px) {
+  .tabbar .tab-label {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+}
+

@@ -43,12 +43,28 @@ const STRINGS: Record<string, Pair> = {
   'language.label': ['언어', 'Language'],
 
   // ── 탭 ──────────────────────────────────────────────────────────────
+  'tab.home': ['홈', 'Home'],
   'tab.bus': ['공항버스', 'Bus'],
   'tab.train': ['공항철도', 'Rail'],
   'tab.parking': ['주차장', 'Parking'],
   'tab.facility': ['시설 안내', 'Facilities'],
   'tab.check': ['출국 준비', 'Prepare'],
   'tabs.aria': ['주요 메뉴', 'Main menu'],
+
+  // ── 홈 입구(런처) ───────────────────────────────────────────────────
+  'home.back': ['전체 메뉴', 'All menus'],
+  'home.lead': ['원하는 메뉴를 눌러 바로 확인하세요', 'Tap a card to jump straight in'],
+  'home.busDesc': ['노선 검색 · 시간표 · 승차 위치', 'Routes · timetables · stops'],
+  'home.busBadge': ['{n}개 노선', '{n} routes'],
+  'home.trainDesc': ['서울역 출발 · 직행/일반 배차', 'Seoul Stn · express & all-stop'],
+  'home.parkingDesc': ['실시간 잔여면 · 예약 · 무료 발렛', 'Live spaces · booking · valet'],
+  'home.facilityDesc': ['게이트별 시설 · 0원 맞춤 동선', 'Terminal map · gate facilities'],
+  'home.facilityBadge': ['{n}곳', '{n} spots'],
+  'home.checkDesc': ['체크리스트 · 외투보관 · 스마트패스', 'Checklist · coat room · SmartPass'],
+  'home.weatherTitle': ['날씨 · 라운지', 'Weather · Lounge'],
+  'home.weatherDesc': ['도착지 14개 도시 · 라운지/eSIM', '14 cities · lounge & eSIM'],
+  'home.weatherBadge': ['14개 도시', '14 cities'],
+  'home.footerHint': ['실시간 공공데이터 연동 · 위 T1/T2 전환 시 모든 정보가 함께 바뀝니다', 'Live open data · Switch T1/T2 above to update all menus'],
 
   // ── 대시보드 ────────────────────────────────────────────────────────
   'dash.title': ['오늘의 인천공항', 'Incheon Airport today'],

@@ -20,7 +20,7 @@ import {
 
 export type DataState = 'loading' | 'live' | 'sample' | 'error'
 export type Terminal = 'T1' | 'T2'
-export type TabId = 'bus' | 'train' | 'parking' | 'facility' | 'check'
+export type TabId = 'home' | 'bus' | 'train' | 'parking' | 'facility' | 'check'
 
 export type ChecklistItem = { id: number; title: string; helper: string; completed: boolean }
 
@@ -177,11 +177,13 @@ type AppData = {
 const AppDataContext = createContext<AppData | null>(null)
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
-  // 주소 끝의 #check / #train / #parking / #facility 로 바로 그 탭을 열 수 있습니다(공유·북마크용).
+  // 주소 끝의 #bus / #train / #parking / #facility / #check 로 바로 그 탭을 열 수 있습니다(기본은 home).
   const [nav, setNav] = useState<{ tab: TabId; anchor: string | null; seq: number }>({
     tab: ((): TabId => {
       const hash = window.location.hash.replace('#', '')
-      return hash === 'train' || hash === 'parking' || hash === 'check' || hash === 'facility' ? hash : 'bus'
+      return hash === 'bus' || hash === 'train' || hash === 'parking' || hash === 'check' || hash === 'facility'
+        ? hash
+        : 'home'
     })(),
     anchor: null,
     seq: 0,
@@ -189,6 +191,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const tab = nav.tab
   const setTab = useCallback((next: TabId, anchor?: string) => {
     setNav((prev) => ({ tab: next, anchor: anchor ?? null, seq: prev.seq + 1 }))
+    const targetHash = next === 'home' ? '#home' : `#${next}`
+    if (window.location.hash !== targetHash) {
+      window.history.replaceState(null, '', targetHash)
+    }
   }, [])
   const [terminal, setTerminal] = useState<Terminal>('T1')
 

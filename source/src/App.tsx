@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import { I18nProvider, useI18n } from './i18n'
 import { AppDataProvider, useApp } from './state/appData'
 import { TABS, TopBar } from './components/TopBar'
-import { Dashboard } from './components/Dashboard'
+import { HomeHub } from './components/HomeHub'
+import { ArrowLeftIcon } from './components/Icons'
 import { BusTab } from './components/BusTab'
 import { TrainTab } from './components/TrainTab'
 import { ParkingTab } from './components/ParkingTab'
@@ -31,13 +32,27 @@ function Shell() {
       <TopBar />
 
       <main id="main" className="wrap main">
-        <Dashboard compact={tab !== 'bus'} />
+        {tab === 'home' ? (
+          <HomeHub />
+        ) : (
+          <>
+            <div className="subhead">
+              <button type="button" className="subhead-back tap" onClick={() => setTab('home')}>
+                <ArrowLeftIcon size={16} />
+                <span>{t('home.back')}</span>
+              </button>
+              <span className={`subhead-pill subhead-${tab}`}>
+                {t(TABS.find((x) => x.id === tab)?.labelKey ?? 'tab.home')}
+              </span>
+            </div>
 
-        {tab === 'bus' && <BusTab />}
-        {tab === 'train' && <TrainTab />}
-        {tab === 'parking' && <ParkingTab />}
-        {tab === 'facility' && <FacilityTab />}
-        {tab === 'check' && <ChecklistTab />}
+            {tab === 'bus' && <BusTab />}
+            {tab === 'train' && <TrainTab />}
+            {tab === 'parking' && <ParkingTab />}
+            {tab === 'facility' && <FacilityTab />}
+            {tab === 'check' && <ChecklistTab />}
+          </>
+        )}
 
         <SiteFooter />
       </main>
