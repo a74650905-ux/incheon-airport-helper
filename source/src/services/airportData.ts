@@ -354,6 +354,11 @@ export async function fetchBusRoutes(): Promise<{ data: BusRoute[]; example: boo
   const payload = await response.json() as { ok?: boolean; items?: BusRecord[]; fetchedAt?: string }
   if (payload.ok === false) throw new Error('버스 정보를 불러오지 못했습니다.')
   const data = (payload.items ?? [])
+    .filter((item) => {
+      const raw = String(item.busnumber ?? '').trim()
+      const info = String(item.routeinfo ?? '').trim()
+      return !raw.includes('폐선') && !info.includes('폐선')
+    })
     .map((item) => {
       const raw = String(item.busnumber ?? '').trim()
       // '6009(가락1동주민센터)', 'N6000(강남고속터미널(심야))' → 노선번호와 괄호 안 설명을 나눕니다.
@@ -362,12 +367,14 @@ export async function fetchBusRoutes(): Promise<{ data: BusRoute[]; example: boo
       const rawDetail = parenAt > 0 ? raw.slice(parenAt + 1).replace(/\)$/, '').trim() : ''
       // 'N6000(강남고속터미널(심야))' 처럼 안쪽 괄호는 살리고, 짝이 맞지 않으면 괄호를 지웁니다.
       const detail = (rawDetail.match(/\(/g) || []).length === (rawDetail.match(/\)/g) || []).length ? rawDetail : rawDetail.replace(/[()]/g, '')
+      const firstStop = String(item.routeinfo ?? '').split(',')[0]?.trim() ?? ''
+      const displayDetail = detail || firstStop
       const areaName = AREA_NAMES[String(item.area ?? '')] ?? String(item.area ?? '')
       // '17000, 17000'(일반·우등 동일) 같은 값이 오므로 숫자만 뽑아 중복을 지우고 범위로 표시합니다.
       const fares = Array.from(new Set(String(item.adultfare ?? '').split(',').map((part) => Number(part.replace(/[^0-9]/g, ''))).filter((n) => n > 0)))
       return {
         number,
-        region: [areaName, detail].filter(Boolean).join(' · '),
+        region: [areaName, displayDetail].filter(Boolean).join(' · '),
         airportFirst: hhmm(item.toawfirst),
         airportLast: hhmm(item.toawlast),
         t1First: firstLabel(item.t1endfirst),

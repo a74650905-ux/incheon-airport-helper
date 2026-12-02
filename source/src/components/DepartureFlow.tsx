@@ -86,7 +86,7 @@ export function DepartureFlow() {
     [facility.data, terminalId],
   )
   const exchange = useMemo(
-    () => findFacility(facility.data, terminalId, ['환전', 'currency exchange', '외환'], 'F3'),
+    () => findFacility(facility.data, terminalId, ['환전', 'currency exchange', '외환'], 'F3', 'Y'),
     [facility.data, terminalId],
   )
 
@@ -244,7 +244,7 @@ export function DepartureFlow() {
       <div className="flow-total">
         <div>
           <span>{t('flow.totalTitle')}</span>
-          <b>{t('flow.totalValue')}</b>
+          <b>{terminal === 'T1' ? t('flow.totalValueT1') : t('flow.totalValue')}</b>
         </div>
         <p>{t('flow.totalNote')}</p>
       </div>

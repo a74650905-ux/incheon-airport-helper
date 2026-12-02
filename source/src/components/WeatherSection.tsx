@@ -147,7 +147,6 @@ export function WeatherSection() {
                 </p>
                 <p className="wx-cond">
                   {conditionText(weather.now.group, weather.now.condition, lang, t)}
-                  {weather.now.symbol && <code className="wx-code">{weather.now.symbol}</code>}
                 </p>
               </div>
               <WeatherGlyph group={weather.now.group} night={weather.now.night} size={52} />
@@ -187,7 +186,7 @@ export function WeatherSection() {
           </div>
 
           <p className="wx-src">
-            Data from{' '}
+            {lang === 'ko' ? '자료 출처:' : 'Data from'}{' '}
             <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">
               MET Norway
             </a>{' '}

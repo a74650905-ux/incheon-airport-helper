@@ -20,13 +20,15 @@ export function HomeHub() {
 
   const nowKey = useMemo(() => kstNowKey(), [now])
   const upcoming = useMemo(() => train.data.filter((x) => x.departAt >= nowKey), [train.data, nowKey])
-  const nextTrain = upcoming[0] ?? train.data[0]
+  const nextTrain = upcoming[0] ?? null
   const trainBadge =
     train.state === 'loading'
       ? '--:--'
       : nextTrain
         ? `${nextTrain.depart} ${nextTrain.type === '직행' ? t('train.express') : t('train.commuter')}`
-        : '--:--'
+        : train.data.length > 0
+          ? t('train.metaEnded')
+          : '--:--'
 
   const totalAvailable = parking.data.reduce((sum, x) => sum + x.available, 0)
   const totalCapacity = parking.data.reduce((sum, x) => sum + x.total, 0)
@@ -52,8 +54,8 @@ export function HomeHub() {
   }).format(today)
   const termLabel = t(terminal === 'T1' ? 'common.terminal1' : 'common.terminal2')
 
-  const busCount = bus.data.length || 178
-  const facilityCount = facility.totalCount || 1003
+  const busCount = bus.data.length
+  const facilityCount = facility.data.length
 
   const tiles = [
     {
@@ -62,7 +64,7 @@ export function HomeHub() {
       Icon: BusIcon,
       title: t('tab.bus'),
       desc: t('home.busDesc'),
-      badge: t('home.busBadge', { n: number(busCount) }),
+      badge: busCount > 0 ? t('home.busBadge', { n: number(busCount) }) : '—',
       onClick: () => setTab('bus'),
     },
     {
@@ -89,7 +91,7 @@ export function HomeHub() {
       Icon: FacilityIcon,
       title: t('tab.facility'),
       desc: t('home.facilityDesc'),
-      badge: t('home.facilityBadge', { n: number(facilityCount) }),
+      badge: facilityCount > 0 ? t('home.facilityBadge', { n: number(facilityCount) }) : '—',
       onClick: () => setTab('facility'),
     },
     {

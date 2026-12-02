@@ -52,10 +52,13 @@ export function TerminalMap() {
       if (!key) continue
       counts.set(key, (counts.get(key) ?? 0) + 1)
     }
-    return Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 3)
-  }, [floorItems, lang])
+    const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1])
+    const top3 = sorted.slice(0, 3)
+    const top3Sum = top3.reduce((sum, [, count]) => sum + count, 0)
+    const rest = floorItems.length - top3Sum
+    if (rest > 0) top3.push([t('map.otherCat'), rest])
+    return top3
+  }, [floorItems, lang, t])
 
   const near = useMemo(
     () => facilitiesNear(index, terminalId, { gate, counter: counter || null, limit: 5 }),
@@ -172,7 +175,7 @@ export function TerminalMap() {
               {t('map.longParking')}
             </text>
             <text className="tm-park-sub" x="234" y="138">
-              {t('map.longParkingNote')}
+              {terminal === 'T1' ? t('map.longParkingNote') : t('map.longParkingNoteT2')}
             </text>
             <text className="tm-park-sub tm-shuttle" x="234" y="152">
               {t('map.shuttle')} 01 · 02

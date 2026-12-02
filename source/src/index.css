@@ -864,12 +864,10 @@ svg {
 /* ── 칩 · 검색 ─────────────────────────────────────────────────────── */
 .chip-row {
   display: flex;
-  gap: 5px;
-  margin: 12px -18px 0;
-  padding: 2px 18px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 2px 0;
 }
 .chip-row::-webkit-scrollbar {
   display: none;
@@ -2743,8 +2741,8 @@ a.partner-card:hover {
   bottom: 0;
   z-index: 30;
   display: grid;
-  /* 탭 5개(공항버스·공항철도·주차장·시설 안내·출국 준비)가 390px 에서도 같은 폭으로 들어갑니다. */
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* 탭 6개(홈·공항버스·공항철도·주차장·시설 안내·출국 준비)가 375px~390px 에서도 한 줄에 들어갑니다. */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   border-top: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.88);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
@@ -2763,18 +2761,18 @@ a.partner-card:hover {
   justify-content: center;
   gap: 2px;
   height: var(--tabbar-h);
-  padding: 0 2px;
+  padding: 0 1px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .tab-icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 26px;
+  width: 38px;
+  height: 24px;
   border-radius: var(--r-pill);
   transition:
     background var(--dur) var(--ease),

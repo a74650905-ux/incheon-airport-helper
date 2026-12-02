@@ -165,6 +165,7 @@ export function findFacility(
   terminal: string,
   keywords: string[],
   preferredFloor = 'F3',
+  preferDuty?: 'Y' | 'N',
 ): Facility | null {
   const pool = facilities.filter((item) => item.terminal === terminal)
   const hit = (item: Facility) => {
@@ -176,5 +177,11 @@ export function findFacility(
   }
   const matches = pool.filter(hit)
   if (!matches.length) return null
+  if (preferDuty) {
+    const exact = matches.find((item) => item.floor === preferredFloor && item.duty === preferDuty)
+    if (exact) return exact
+    const dutyOnly = matches.find((item) => item.duty === preferDuty)
+    if (dutyOnly) return dutyOnly
+  }
   return matches.find((item) => item.floor === preferredFloor) ?? matches[0]
 }

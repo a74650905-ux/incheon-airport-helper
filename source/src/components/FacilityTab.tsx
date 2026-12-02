@@ -294,7 +294,7 @@ export function FacilityTab() {
         <SourceNote>{t('fac.source', { date: checkedAt || t('common.atView') })}</SourceNote>
         {facility.count > 0 && (
           <p className="guide-note">
-            {t('fac.countNote', {
+            {t(facility.totalCount > facility.received ? 'fac.countNote' : 'fac.countNoteExact', {
               total: number(facility.totalCount),
               received: number(facility.received),
               dup: number(facility.received - facility.count),

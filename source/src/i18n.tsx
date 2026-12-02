@@ -62,7 +62,7 @@ const STRINGS: Record<string, Pair> = {
   'home.facilityBadge': ['{n}곳', '{n} spots'],
   'home.checkDesc': ['체크리스트 · 외투보관 · 스마트패스', 'Checklist · coat room · SmartPass'],
   'home.weatherTitle': ['날씨 · 라운지', 'Weather · Lounge'],
-  'home.weatherDesc': ['도착지 14개 도시 · 라운지/eSIM', '14 cities · lounge & eSIM'],
+  'home.weatherDesc': ['인천·도착지 14개 도시 · 라운지/eSIM', '14 cities · lounge & eSIM'],
   'home.weatherBadge': ['14개 도시', '14 cities'],
   'home.footerHint': ['실시간 공공데이터 연동 · 위 T1/T2 전환 시 모든 정보가 함께 바뀝니다', 'Live open data · Switch T1/T2 above to update all menus'],
 
@@ -289,6 +289,7 @@ const STRINGS: Record<string, Pair> = {
   'fac.more': ['더 보기 (남은 {n}곳)', 'Show more ({n} left)'],
   'fac.source': ['출처: 인천국제공항공사_여객터미널 시설정보 현황 · 원본 갱신 월 1회 · 기준일 {date}', 'Source: Incheon Airport Corp. terminal facility data · updated monthly · as of {date}'],
   'fac.countNote': ['원본은 {total}건으로 표기하지만 실제로는 {received}행이 전달되고, 그중 겹친 {dup}건을 빼고 {count}곳을 보여 줍니다. 나머지는 API가 제공하지 않습니다.', 'The source lists {total} items but delivers {received} rows; after removing {dup} duplicates this app shows {count} places. The rest is not provided by the API.'],
+  'fac.countNoteExact': ['원본 {total}행 중 겹친 {dup}건을 빼고 {count}곳을 보여 줍니다.', 'Showing {count} places after removing {dup} duplicates from {total} source rows.'],
   'fac.errorNote': ['※ 시설 정보를 불러오지 못했습니다. 새로고침으로 다시 시도해 주세요.', '※ Facility data could not be loaded. Try refreshing.'],
   'fac.liveLabel': ['공공데이터 연동', 'Open data'],
 
@@ -318,6 +319,8 @@ const STRINGS: Record<string, Pair> = {
   'map.shortParkingNote': ['터미널 바로 앞 · 지하 1~3층', 'Next to the terminal · B1–B3'],
   'map.longParking': ['장기주차장', 'Long-term'],
   'map.longParkingNote': ['P1~P4 · 주차타워', 'P1–P4 · parking tower'],
+  'map.longParkingNoteT2': ['장기주차장 · 1구역', 'Long-term lot'],
+  'map.otherCat': ['기타', 'Other'],
   'map.reservedParking': ['예약주차장', 'Reserved'],
   'map.walk': ['도보 연결', 'Walk'],
   'map.shuttle': ['무료 셔틀', 'Free shuttle'],
@@ -432,6 +435,7 @@ const STRINGS: Record<string, Pair> = {
   'flow.costOptional': ['필요할 때만', 'only if needed'],
   'flow.totalTitle': ['이 동선에서 드는 돈', 'What this route costs'],
   'flow.totalValue': ['0원', '₩0'],
+  'flow.totalValueT1': ['0원 (+ 외투 보관 유료)', '₩0 (+ paid coat room)'],
   'flow.totalNote': ['체크인·보안검색·스마트패스·탑승구 이동은 모두 무료입니다. 외투 보관만 터미널에 따라 유료(T1 크린업에어)일 수 있습니다.', 'Check-in, security, SmartPass and walking to the gate are all free. Only coat storage may cost money (Cleanup Air in T1).'],
   'flow.facilityAt': ['{name} · {floor}', '{name} · {floor}'],
   'flow.airlineNote': ['터미널은 인천공항 취항정보(2026-11 확인) 기준입니다. 공동운항편은 실제 운항 항공사의 터미널을 쓰므로 탑승권의 터미널을 확인하세요.', 'Terminals follow the airport’s airline list (checked Nov 2026). Codeshare flights use the operating carrier’s terminal — check your ticket.'],

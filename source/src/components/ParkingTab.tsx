@@ -61,7 +61,13 @@ const VALET_INFO: Record<
 function lotName(name: string, lang: 'ko' | 'en'): string {
   if (lang === 'ko') return name
   const short = name.match(/^단기주차장(지하|지상)(.+?)층$/)
-  if (short) return `Short-term ${short[1] === '지하' ? 'B-' : ''}${short[2]}F`
+  if (short) {
+    const floor = short[2].toUpperCase()
+    if (floor === 'M') {
+      return short[1] === '지하' ? 'Short-term B-M (mezzanine)' : 'Short-term M (mezzanine)'
+    }
+    return `Short-term ${short[1] === '지하' ? 'B-' : ''}${short[2]}F`
+  }
   const tower = name.match(/^(P\d)\s*장기주차타워$/)
   if (tower) return `${tower[1]} parking tower`
   if (name.includes('장기주차타워')) return 'Parking tower'

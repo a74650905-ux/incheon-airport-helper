@@ -177,8 +177,14 @@ export function TrainTab() {
                         {typeLabel(row.type)}
                       </span>
                     </td>
-                    <td className="num time">{row.depart}</td>
-                    <td className="num time arrive">{row.arrive}</td>
+                    <td className="num time">
+                      {row.depart}
+                      {row.depart.startsWith('00:') && <sup>*</sup>}
+                    </td>
+                    <td className="num time arrive">
+                      {row.arrive}
+                      {row.arrive.startsWith('00:') && <sup>*</sup>}
+                    </td>
                     <td className="num duration">{lang === 'ko' ? row.duration : row.duration.replace('분', ' min')}</td>
                   </tr>
                 ))}
