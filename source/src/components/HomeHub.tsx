@@ -31,18 +31,18 @@ export function HomeHub() {
   const totalAvailable = parking.data.reduce((sum, x) => sum + x.available, 0)
   const totalCapacity = parking.data.reduce((sum, x) => sum + x.total, 0)
   const remainRate = totalCapacity ? Math.round((totalAvailable / totalCapacity) * 100) : 0
+  const parkingStatus =
+    !totalCapacity
+      ? (lang === 'ko' ? '미운영' : 'Closed')
+      : remainRate >= 25
+        ? (lang === 'ko' ? '여유' : 'Plenty')
+        : remainRate >= 10
+          ? (lang === 'ko' ? '보통' : 'Moderate')
+          : (lang === 'ko' ? '혼잡' : 'Crowded')
   const parkingBadge =
     parking.state === 'loading'
       ? '—'
-      : `${number(totalAvailable)}${lang === 'ko' ? '면' : ''} · ${
-          !totalCapacity
-            ? t('parking.closed')
-            : remainRate >= 25
-              ? t('parking.plenty')
-              : remainRate >= 10
-                ? t('parking.moderate')
-                : t('parking.crowded')
-        }`
+      : `${number(totalAvailable)}${lang === 'ko' ? '면' : ' spaces'} · ${parkingStatus}`
 
   const today = new Date(now)
   const dateLabel = new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : 'en-US', {
