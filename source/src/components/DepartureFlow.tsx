@@ -78,7 +78,8 @@ export function DepartureFlow() {
   const [city, setCity] = useState('')
   const [gate, setGate] = useState('')
   // 상단 T1/T2 로 터미널만 바꿔서 선택한 항공사가 사라진 경우를 한 줄로 알려 줍니다.
-  const [clearedAirline, setClearedAirline] = useState<Airline | null>(null)
+  // 어느 터미널에서 풀었는지 함께 담아, 다른 터미널로 또 바뀌면 앞 안내가 남지 않게 합니다.
+  const [clearedNotice, setClearedNotice] = useState<{ airline: Airline; terminal: string } | null>(null)
 
   const pickedAirline = AIRLINES.find((item) => item.code === airlineCode) ?? null
   // 항공사는 터미널이 정해져 있으므로, 고른 항공사가 지금 터미널에 없으면 선택을 없는 것으로 봅니다.
@@ -91,11 +92,11 @@ export function DepartureFlow() {
 
   useEffect(() => {
     if (pickedAirline && pickedAirline.terminal !== terminal) {
-      setClearedAirline(pickedAirline)
+      setClearedNotice({ airline: pickedAirline, terminal })
       setAirlineCode('')
-    } else {
-      setClearedAirline(null)
+      return
     }
+    setClearedNotice((prev) => (prev && prev.terminal !== terminal ? null : prev))
   }, [pickedAirline, terminal])
 
   // 탑승구 목록은 터미널마다 다르므로, 터미널이 바뀌면 앞서 고른 탑승구를 비웁니다.
@@ -172,7 +173,7 @@ export function DepartureFlow() {
 
   const pickAirline = (code: string) => {
     setAirlineCode(code)
-    setClearedAirline(null)
+    setClearedNotice(null)
     const next = AIRLINES.find((item) => item.code === code)
     if (next) setTerminal(next.terminal)
   }
@@ -224,10 +225,10 @@ export function DepartureFlow() {
         </label>
       </div>
 
-      {clearedAirline && (
+      {clearedNotice && clearedNotice.terminal === terminal && (
         <p className="flow-notice" role="status">
           {t('flow.clearedAirline', {
-            airline: lang === 'en' ? clearedAirline.en : clearedAirline.ko,
+            airline: lang === 'en' ? clearedNotice.airline.en : clearedNotice.airline.ko,
             terminal: t(terminal === 'T1' ? 'common.terminal1' : 'common.terminal2'),
           })}
         </p>
