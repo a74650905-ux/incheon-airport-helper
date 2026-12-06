@@ -1,10 +1,12 @@
-// 앱 입구(홈 런처) — 첫 화면에서 글자 벽 없이 큼직한 컬러 버튼으로 바로 진입합니다.
+// 앱 입구(홈 런처) — 첫 화면에서 글자 벽 없이 큼직한 컬러 버튼으로 바로 진입하고,
+// 그 아래에서 '공항 출발 전 준비' 체크리스트를 타일 안으로 들어가지 않고 바로 체크합니다(출국 준비 탭과 같은 저장값).
 import { useMemo } from 'react'
 import { useI18n } from '../i18n'
 import { kstNowKey } from '../services/airportData'
-import { useApp, useNow } from '../state/appData'
+import { DEFAULT_TITLE_KEYS, useApp, useNow } from '../state/appData'
 import {
   BusIcon,
+  CheckIcon,
   ChecklistIcon,
   ChevronRightIcon,
   FacilityIcon,
@@ -149,6 +151,74 @@ export function HomeHub() {
           </button>
         ))}
       </div>
+
+      {/* 공항 출발 전 준비 — 출국 준비 탭 안으로 들어가지 않고 홈에서 바로 체크/해제합니다. */}
+      <section className="hub-check" aria-labelledby="hub-check-title">
+        <div className="hub-check-head">
+          <div className="hub-check-summary">
+            <h2 id="hub-check-title" className="hub-check-title">
+              {t('home.checkTitle')}
+            </h2>
+            <p className="hub-check-meta">
+              {t('home.checkMeta', {
+                done: checklist.completed,
+                total: checklist.items.length,
+                rate: checklist.rate,
+              })}
+            </p>
+          </div>
+          <button type="button" className="hub-check-more tap" onClick={() => setTab('check')}>
+            {t('home.checkOpen')}
+            <ChevronRightIcon size={14} />
+          </button>
+        </div>
+
+        <div
+          className="hub-check-bar"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={checklist.rate}
+          aria-label={t('check.progressBar')}
+        >
+          <span style={{ width: `${checklist.rate}%` }} />
+        </div>
+
+        {checklist.loading ? (
+          <div className="skeleton-list" aria-hidden="true">
+            {[1, 2, 3].map((i) => (
+              <div className="skeleton" key={i} />
+            ))}
+          </div>
+        ) : checklist.items.length ? (
+          <ul className="check-list hub-check-list">
+            {checklist.items.map((item) => {
+              const known = DEFAULT_TITLE_KEYS[item.title]
+              return (
+                <li className="check-item" data-done={item.completed} key={item.id}>
+                  <label>
+                    <span className="check-box">
+                      <input
+                        type="checkbox"
+                        checked={item.completed}
+                        onChange={() => checklist.toggle(item)}
+                      />
+                      <span className="check-visual" aria-hidden="true">
+                        <CheckIcon size={13} strokeWidth={2.6} />
+                      </span>
+                    </span>
+                    <span className="check-text">
+                      <strong>{known ? t(known.title) : item.title}</strong>
+                    </span>
+                  </label>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <div className="empty-card">{t('check.empty')}</div>
+        )}
+      </section>
 
       <p className="hub-hint">{t('home.footerHint')}</p>
     </section>

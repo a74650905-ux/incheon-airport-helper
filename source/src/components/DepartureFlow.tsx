@@ -1,4 +1,4 @@
-// 0원 맞춤 출국 동선 — 항공사(터미널)와 도착지를 고르면 실제 시설정보에서 찾은 장소로 순서를 만듭니다.
+// 맞춤 출국 동선 — 항공사(터미널)와 도착지를 고르면 실제 시설정보에서 찾은 장소로 순서를 만듭니다.
 //
 // 항공사 → 터미널: 인천공항 공식 「취항정보」(airport.kr/ap_ko/881)에서 터미널이 표시된 항공사만 넣었습니다(2026-11 확인).
 // 시설 이름·위치·운영시간: 여객터미널 시설정보(공공데이터) 실시간 목록.
@@ -11,7 +11,8 @@ import { facilityLoc, facilityName, findFacility } from '../services/facilityInd
 import { useApp } from '../state/appData'
 import { ArrowUpRightIcon, ChevronRightIcon } from './Icons'
 
-type Airline = { code: string; ko: string; en: string; terminal: 'T1' | 'T2' }
+// counters·security 는 인천공항 출발편 안내에서 확인한 값이 있는 항공사만 채웁니다(당일 운항편 기준).
+type Airline = { code: string; ko: string; en: string; terminal: 'T1' | 'T2'; counters?: string; security?: string }
 
 // 인천공항 취항정보의 '터미널' 열 기준(2026-11-30 확인). 공동운항편은 실제 운항 항공사 터미널을 씁니다.
 const AIRLINES: Airline[] = [
@@ -40,6 +41,8 @@ const AIRLINES: Airline[] = [
   { code: 'AC', ko: '에어캐나다', en: 'Air Canada', terminal: 'T1' },
   { code: 'SQ', ko: '싱가포르항공', en: 'Singapore Airlines', terminal: 'T1' },
   { code: 'CX', ko: '캐세이퍼시픽', en: 'Cathay Pacific', terminal: 'T1' },
+  // 홍콩항공 HX629(2026-12-06 인천공항 출발편 안내): T1 · 체크인 K01~K05 · 출국장 5 · 탑승구 47.
+  { code: 'HX', ko: '홍콩항공', en: 'Hong Kong Airlines', terminal: 'T1', counters: 'K01~K05', security: '5' },
   { code: 'VN', ko: '베트남항공', en: 'Vietnam Airlines', terminal: 'T1' },
   { code: 'VJ', ko: '비엣젯항공', en: 'VietJet Air', terminal: 'T1' },
   { code: 'EK', ko: '에미레이트항공', en: 'Emirates', terminal: 'T1' },
@@ -102,6 +105,7 @@ export function DepartureFlow() {
       detail: airline
         ? t('flow.step1Detail', { terminal: t(terminal === 'T1' ? 'common.terminal1' : 'common.terminal2'), airline: lang === 'en' ? airline.en : airline.ko })
         : t('flow.step1NoAirline', { terminal: t(terminal === 'T1' ? 'common.terminal1' : 'common.terminal2') }),
+      place: airline?.counters ? t('flow.checkinPlace', { counters: airline.counters }) : '',
       cost: 'free',
     },
     {
@@ -126,7 +130,7 @@ export function DepartureFlow() {
     {
       key: 'security',
       title: t('flow.step5'),
-      detail: t('flow.step5Detail'),
+      detail: airline?.security ? t('flow.step5DetailGate', { n: airline.security }) : t('flow.step5Detail'),
       cost: 'free',
     },
     {

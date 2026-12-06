@@ -2806,7 +2806,7 @@ a.partner-card:hover {
 
 /* =====================================================================
    v10 추가 — 언어 전환 · 터치 영역 · 예매 바로가기 · 터미널 모식도 ·
-   주차 요금 · 스마트패스 · 0원 동선
+   주차 요금 · 스마트패스 · 맞춤 출국 동선
    ===================================================================== */
 
 /* ── 언어 전환 (KO/EN) ─────────────────────────────────────────────── */
@@ -3627,7 +3627,7 @@ a.partner-card:hover {
   line-height: 1.5;
 }
 
-/* ── 0원 동선 ──────────────────────────────────────────────────────── */
+/* ── 맞춤 출국 동선 ──────────────────────────────────────────────────── */
 .flow {
   margin-top: 22px;
 }
@@ -3991,6 +3991,81 @@ a.partner-card:hover {
   text-align: center;
   font-size: 12px;
   color: var(--muted);
+}
+
+/* ── 홈 화면의 '공항 출발 전 준비' 체크리스트 ────────────────────────── */
+.hub-check {
+  margin-top: 22px;
+  padding: 18px 16px 6px;
+  border-radius: 20px;
+  border: 1.5px solid var(--line);
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(11, 20, 36, 0.04), 0 10px 24px -18px rgba(11, 20, 36, 0.2);
+}
+.hub-check-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hub-check-summary {
+  min-width: 0;
+}
+.hub-check-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.hub-check-meta {
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.hub-check-more {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--line-strong);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: transform 160ms var(--ease), border-color 160ms var(--ease);
+}
+.hub-check-more:hover {
+  border-color: var(--accent);
+}
+.hub-check-bar {
+  margin-top: 12px;
+  height: 6px;
+  border-radius: 999px;
+  background: #e8edf4;
+  overflow: hidden;
+}
+.hub-check-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 320ms var(--ease);
+}
+.hub-check-list {
+  margin-top: 10px;
+}
+@media (min-width: 720px) {
+  .hub-check-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
 }
 
 /* ── 상세 화면 상단 뒤로가기 바 ────────────────────────────────────── */
