@@ -1,5 +1,57 @@
 # 배포 기록 — ✈️ 인천공항 출국 도우미
 
+## v15 (2026-12-07 새벽) — 딸기 교차 검수 P1·P2·P3 반영 (항공사-터미널 불일치 · 홈 배지 잘림 · 출국장 문구)
+
+승희 님이 고르신 v2 교차 검수 추가 수정 3건입니다. 기능·데이터 호출·제휴 링크는 그대로이고, 손댄 곳은 `DepartureFlow.tsx`·`HomeHub.tsx`·`i18n.tsx`·`index.css` 네 파일입니다.
+
+### P1 — 항공사와 터미널이 어긋나던 문제 (`components/DepartureFlow.tsx`)
+
+- 원인: 요약은 **고른 항공사의 터미널**(`airline.terminal`), 01·02·04·05단계는 **상단 전역 터미널**(`terminal`)을 읽어서, 홍콩항공(T1)을 고른 뒤 상단 `T2`를 누르면 요약만 `홍콩항공 · 제1터미널`로 남고 본문은 제2터미널 동선이 됐습니다(대한항공 T2 → T1도 같은 구조).
+- 수정: 터미널을 **한 값으로 고정**했습니다. `pickedAirline`(고른 항공사)과 `terminal`이 다르면 `airline`은 `null`로 계산해 요약·01·04·05가 모두 상단 터미널 기준으로 그려집니다. 동시에 `useEffect`가 항공사 선택을 풀고(`setAirlineCode('')`), **한 줄 안내**를 띄웁니다 — `제2터미널로 바꿔서 홍콩항공 선택을 풀었습니다. 이 터미널 항공사를 다시 골라 주세요.`(EN `Switched to Terminal 2, so the Hong Kong Airlines selection was cleared — it does not depart from this terminal. Pick an airline again.`) 색은 기존 경고 톤(`#fdf3e7` / `#8a4b00`), 클래스는 새 `.flow-notice` 하나뿐입니다.
+- 안내는 **풀린 터미널에 묶어** 보관합니다(`{airline, terminal}`). 항공사를 다시 고르면 바로 사라지고, 다른 터미널로 또 바뀌면 지워져서 예전 터미널 안내가 남지 않습니다.
+  - 첫 구현은 `else { setClearedAirline(null) }` 로 두는 바람에 안내가 뜨자마자 다음 렌더에서 지워졌습니다(라이브 확인에서 발견 → `a432fcd`에서 수정). 지금은 안내를 지우는 조건이 "터미널이 또 바뀐 경우"뿐입니다.
+- **탑승구 선택도 터미널이 바뀌면 비웁니다**(`useEffect(..., [terminalId])`). 탑승구 목록은 터미널별 시설정보에서 만들기 때문에, T1에서 고른 탑승구가 T2 동선 06단계에 남는 것을 막았습니다.
+- 항공사 선택 시 터미널이 따라가는 기존 동작(`pickAirline → setTerminal`)은 그대로입니다.
+
+### P2 — 390px 홈 배지 잘림 (`components/HomeHub.tsx` · `index.css`)
+
+- 원인: `.hub-badge { max-width: 58%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }` — 390px 2열 카드의 안쪽 폭(≈136px)에서 배지가 쓸 수 있는 글자 폭이 60px 남짓이라 `2,869면 · 보통`(69px)과 영문 `2,900 spaces · Moderate`(128px)·`2,883 All-stop`(73px)이 잘렸습니다.
+- 수정 ①(CSS): `.hub-badge` `max-width: 58% → 100%`, `min-width: 0`. **720px 미만에서는 `.hub-card-top`을 세로 배치**로 바꿔 배지를 아이콘 아래 줄에 오른쪽 정렬로 내리고 카드 폭 전체(≈128px)를 쓰게 했습니다(폰트 11px·패딩 4/8px). 720px 이상은 지금처럼 아이콘 옆 한 줄입니다(1920 실측 `flex-direction: row`, 배지 위치 그대로).
+- 수정 ②(문구): 영문 주차 배지만 `3,599 spaces · Plenty` → **`3,599 · Plenty`**(타일 설명이 이미 `Live spaces · booking · valet`). 상태 말은 앱 공통 표기(`parking.rateSafe/rateWarn/rateDanger/rateOff` = 여유/보통/혼잡/미운영 · Plenty/Filling/Full/Closed)를 쓰도록 바꿔, 예전 홈 전용 `Moderate`/`Crowded` 중복 표기도 없앴습니다. 국문 `3,599면 · 여유`는 그대로입니다.
+- 실측(iframe 390 / 360, 스크롤바 때문에 실제 레이아웃 폭 375 / 345px): KO·EN **배지 6개 모두 `scrollWidth == clientWidth`(잘림 0건)**, 문서 가로 넘침 0(`scrollWidth = clientWidth`). 가장 긴 배지는 KO `3,599면 · 여유` 85px, EN `05:20 All-stop` 89px.
+
+### P3 — 출국장 문구 (`i18n.tsx`)
+
+- 체크인과 출국장이 같은 3층이라 "올라가"가 어색하던 문장을 고쳤습니다.
+  - `flow.step5Detail` `3층 출국장으로 올라가 …` → **`3층 출국장으로 이동해 …`**
+  - `flow.step5DetailGate` `3층 출국장 {n}번으로 올라가 …` → **`3층 출국장 {n}번으로 이동해 …`**
+  - EN `Go up to the 3F departure hall…` → **`Head to the 3F departure hall…`**, `Go up to security gate {n} on 3F…` → **`Head to security gate {n} on 3F…`**
+- 저장소 전체에서 `올라가/내려가/Go up` 표현은 이 두 문장이 전부였습니다.
+
+### 배포·검수 (2026-12-07 02:1x~02:2x KST, 라이브 https://a74650905-ux.github.io/incheon-airport-helper/?v=3)
+
+- `tsc --noEmit` 통과, 빌드 `assets/index-D8j8LSdI.js` · `index-CVbBpuK1.css`. 번들에 `DATA_GO_KR_KEY`·`serviceKey`·`Bearer` 0건, 프록시 주소(`incheon-airport-proxy.incheon-airport-helper.workers.dev`)와 제휴 링크 3종(`3ha.in/r/974294`·`974313`·`974302`) 그대로.
+- 커밋 `f4ef8bb`(P1·P2·P3) → `a432fcd`(안내가 바로 지워지던 문제) → `99ff1a9`(검증용 미리보기 삭제).
+
+| 검증 | 결과 |
+|---|---|
+| 홍콩항공(HX) 선택 → 상단 T2 (KO·EN·390·1920) | 요약 사라지고 안내 한 줄, 01 `제2터미널 3층 항공사 카운터`(카운터 K01~K05 표기 없음), 02 `스카이팜 약국 · 제2여객터미널 출국장 3층 중앙`, 04 `무료`, 05 `3층 출국장으로 이동해…`(출국장 5번 사라짐), 07 제2여객터미널 환전, 비용 `무료` — 터미널 표기 불일치 0건 |
+| 대한항공(KE) 선택 → 상단 T1 | 안내 `제1터미널로 바꿔서 대한항공 선택을 풀었습니다…`, 01 T1·02 더블유스토어 스타약국·04 `유료`·07 T1 환전, 비용 `무료 (+ 외투 보관 유료)` |
+| 안내 수명 | 항공사를 다시 고르면 즉시 사라짐, T1↔T2로 또 바꾸면 예전 터미널 안내 남지 않음(실측) |
+| 탑승구 초기화 | T1 목록(4·6·8·9·10·11·12번…) → T2 목록(1·3·6·7·10·12·208번…)으로 바뀌고 선택값은 `탑승권에서 확인` |
+| 홈 배지 390 / 360 (KO·EN) | 12개 배지 전부 잘림 0건, 문서 가로 넘침 0 |
+| 1920 데스크톱 | `.hub-card-top` 한 줄 유지(배지 아이콘 옆), 홈·출국 준비·버스 탭 정상(버스 177개 노선 실시간) |
+| 문구 | KO `3층 출국장으로 이동해`, `3층 출국장 5번으로 이동해` / EN `Head to the 3F departure hall`, `Head to security gate 5 on 3F` |
+
+- 스크린샷: `downloads/인천공항-도우미-v3/홈-KO-390.png` · `홈-EN-390.png` · `홈-EN-360.png` · `동선-KO-홍콩항공-T2전환-390.png` · `동선-EN-홍콩항공-T2전환-390.png` · `동선-데스크톱-1920.png`
+- 검증용 `preview-390.html`(390·360·출국 준비 iframe)은 캡처 후 저장소에서 삭제했습니다(`99ff1a9`).
+
+### 남은 한계
+
+- 390px 기준으로 맞췄습니다. **320px**(아이폰 SE 1세대급)에서는 카드 안쪽이 약 101px라 영문 `2,900 · Plenty`(약 103px)가 아슬아슬합니다. 필요하면 영문 배지를 `2,900` 숫자만 남기는 쪽이 안전합니다.
+- 720px 미만은 배지가 아이콘 아래 줄로 내려가 카드 높이가 20px 남짓 높아집니다(잘림 대신 얻은 여백).
+- 홍콩항공의 카운터·출국장은 **당일 운항편 기준**이라 다른 날에는 값이 달라질 수 있고, 화면 각주로 그 사실을 밝히고 있습니다(변경 없음).
+
 ## v14 (2026-12-06 밤) — 홈에 '공항 출발 전 준비' 체크리스트 · 홍콩항공(HX) 추가 · '0원 맞춤' 문구 정리
 
 승희 님 요청 3건입니다. ① 항공사 목록에 홍콩항공이 없던 것 ② '공항 출발 전 준비'를 홈으로 ③ `0원 맞춤 출국 동선`의 '0원 맞춤' 삭제.
