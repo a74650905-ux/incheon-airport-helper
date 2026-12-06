@@ -37,16 +37,19 @@ export function HomeHub() {
   const remainRate = totalCapacity ? Math.round((totalAvailable / totalCapacity) * 100) : 0
   const parkingStatus =
     !totalCapacity
-      ? (lang === 'ko' ? '미운영' : 'Closed')
+      ? t('parking.rateOff')
       : remainRate >= 25
-        ? (lang === 'ko' ? '여유' : 'Plenty')
+        ? t('parking.rateSafe')
         : remainRate >= 10
-          ? (lang === 'ko' ? '보통' : 'Moderate')
-          : (lang === 'ko' ? '혼잡' : 'Crowded')
+          ? t('parking.rateWarn')
+          : t('parking.rateDanger')
+  // 배지는 390px 카드 폭 안에서 잘리지 않도록 영문에서는 'spaces'를 빼고 숫자·상태만 적습니다(타일 설명에 잔여면이 있음).
   const parkingBadge =
     parking.state === 'loading'
       ? '—'
-      : `${number(totalAvailable)}${lang === 'ko' ? '면' : ' spaces'} · ${parkingStatus}`
+      : lang === 'ko'
+        ? `${number(totalAvailable)}면 · ${parkingStatus}`
+        : `${number(totalAvailable)} · ${parkingStatus}`
 
   const today = new Date(now)
   const dateLabel = new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : 'en-US', {

@@ -3,7 +3,7 @@
 // 항공사 → 터미널: 인천공항 공식 「취항정보」(airport.kr/ap_ko/881)에서 터미널이 표시된 항공사만 넣었습니다(2026-11 확인).
 // 시설 이름·위치·운영시간: 여객터미널 시설정보(공공데이터) 실시간 목록.
 // 무료/유료 구분: 체크인·보안검색·스마트패스는 무료, 외투 보관은 T1 크린업에어(유료)·T2 무료 코트룸(조건) 안내 그대로.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CITY_EN, useI18n } from '../i18n'
 import { WEATHER_CITIES } from '../services/airportData'
 import type { Facility } from '../services/airportData'
@@ -77,12 +77,31 @@ export function DepartureFlow() {
   const [airlineCode, setAirlineCode] = useState('')
   const [city, setCity] = useState('')
   const [gate, setGate] = useState('')
+  // 상단 T1/T2 로 터미널만 바꿔서 선택한 항공사가 사라진 경우를 한 줄로 알려 줍니다.
+  const [clearedAirline, setClearedAirline] = useState<Airline | null>(null)
 
-  const airline = AIRLINES.find((item) => item.code === airlineCode) ?? null
+  const pickedAirline = AIRLINES.find((item) => item.code === airlineCode) ?? null
+  // 항공사는 터미널이 정해져 있으므로, 고른 항공사가 지금 터미널에 없으면 선택을 없는 것으로 봅니다.
+  // (요약은 고른 항공사의 터미널, 01·02·04·05는 상단 터미널을 쓰므로 둘이 어긋나지 않게 한 값을 씁니다.)
+  const airline = pickedAirline && pickedAirline.terminal === terminal ? pickedAirline : null
   const cityInfo = WEATHER_CITIES.find((item) => item.code === city) ?? null
   const cityName = cityInfo ? (lang === 'en' ? cityNameEn(cityInfo.code, cityInfo.name) : cityInfo.name) : ''
 
   const terminalId = terminal === 'T1' ? 'P01' : 'P03'
+
+  useEffect(() => {
+    if (pickedAirline && pickedAirline.terminal !== terminal) {
+      setClearedAirline(pickedAirline)
+      setAirlineCode('')
+    } else {
+      setClearedAirline(null)
+    }
+  }, [pickedAirline, terminal])
+
+  // 탑승구 목록은 터미널마다 다르므로, 터미널이 바뀌면 앞서 고른 탑승구를 비웁니다.
+  useEffect(() => {
+    setGate('')
+  }, [terminalId])
 
   const pharmacy = useMemo(
     () => findFacility(facility.data, terminalId, ['약국', 'pharmacy'], 'F3'),
@@ -153,6 +172,7 @@ export function DepartureFlow() {
 
   const pickAirline = (code: string) => {
     setAirlineCode(code)
+    setClearedAirline(null)
     const next = AIRLINES.find((item) => item.code === code)
     if (next) setTerminal(next.terminal)
   }
@@ -204,11 +224,20 @@ export function DepartureFlow() {
         </label>
       </div>
 
+      {clearedAirline && (
+        <p className="flow-notice" role="status">
+          {t('flow.clearedAirline', {
+            airline: lang === 'en' ? clearedAirline.en : clearedAirline.ko,
+            terminal: t(terminal === 'T1' ? 'common.terminal1' : 'common.terminal2'),
+          })}
+        </p>
+      )}
+
       {airline && (
         <p className="flow-summary" aria-live="polite">
           {t('flow.summary', {
             airline: lang === 'en' ? airline.en : airline.ko,
-            terminal: t(airline.terminal === 'T1' ? 'common.terminal1' : 'common.terminal2'),
+            terminal: t(terminal === 'T1' ? 'common.terminal1' : 'common.terminal2'),
             destination: cityName || t('flow.airlineSkip'),
           })}
         </p>
