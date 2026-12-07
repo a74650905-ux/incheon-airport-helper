@@ -50,10 +50,26 @@ npm run build                                  # base: './' 상대 경로로 dis
 빌드 결과 `dist/index.html`·`dist/assets/*`를 저장소 루트로 복사하면 그대로 배포됩니다.
 (`.nojekyll` 포함 — Jekyll 처리 없이 `assets` 폴더를 그대로 서빙)
 
+## 검색·AI 노출 (SEO · AEO · GEO)
+
+이 앱은 화면을 React로 그리는 SPA라, JS를 실행하지 않는 크롤러에는 빈 화면이 보입니다. 그래서 정적 HTML 자체에 노출 정보를 넣어 둡니다.
+
+| 위치 | 내용 |
+|---|---|
+| `source/index.html` head | title·description·canonical·`robots`·Open Graph·Twitter 카드·JSON-LD(`WebSite`·`WebApplication`·`FAQPage`) |
+| `source/index.html` `<noscript>` | JS 없는 크롤러·AI가 읽는 요약 본문과 FAQ 7문항 — JSON-LD 문구와 같은 문장으로 유지 |
+| `source/public/` | `robots.txt` · `sitemap.xml` · `og-image.png` (빌드하면 dist 루트로 복사되어 배포됨) |
+
+- FAQ 문구를 고칠 때는 **`<noscript>` 본문과 JSON-LD 두 곳을 함께** 고쳐야 합니다(둘의 문자열이 같아야 검색·AI가 화면에 없는 답을 인용하지 않습니다).
+- 문서 제목은 `source/src/i18n.tsx` 의 `document.title` 이 런타임에 다시 씁니다. `index.html` 의 `<title>` 과 같은 문장을 유지하세요.
+
 ## 저장소 구조
 
 ```
 index.html      배포본 (빌드 결과)
 assets/         배포본 JS·CSS·폰트
+robots.txt      배포본 (source/public 에서 복사)
+sitemap.xml     배포본
+og-image.png    공유 카드 1200×630
 source/         빌드 원본 (React + Vite + TypeScript)
 ```

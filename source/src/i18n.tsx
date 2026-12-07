@@ -550,9 +550,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [])
 
   // 화면 언어에 맞춰 문서 언어·제목도 바꿉니다(스크린리더·검색엔진).
+  // 제목은 index.html 의 <title>·og:title 과 같은 문장을 씁니다 — JS 로 제목을 덮어써도 검색 결과와
+  // 공유 카드의 제목이 어긋나지 않게 하기 위해서입니다.
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = lang === 'ko' ? '인천공항 출국 도우미' : 'Incheon Airport Departure Guide'
+    document.title =
+      lang === 'ko'
+        ? '인천공항 출국 도우미 — 공항버스·공항철도 시간표, 주차 잔여면, 출국 준비'
+        : 'Incheon Airport Departure Guide — Bus & AREX times, parking, departure prep'
   }, [lang])
 
   const value = useMemo<I18n>(() => {

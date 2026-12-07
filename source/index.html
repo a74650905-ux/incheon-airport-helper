@@ -5,14 +5,234 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0B192C" />
     <meta name="color-scheme" content="light" />
-    <meta name="description" content="인천공항 출국 도우미 — 공항버스 첫차·막차, 공항철도 운행 시간표, T1/T2 주차 현황, 출국 준비 체크리스트와 도착지 날씨 5일 예보까지 한 화면에서 확인하세요." />
-    <title>인천공항 출국 도우미</title>
+
+    <title>인천공항 출국 도우미 — 공항버스·공항철도 시간표, 주차 잔여면, 출국 준비</title>
+    <meta
+      name="description"
+      content="인천공항 출국 도우미는 공항버스 노선별 첫차·막차와 출발 시간표, 공항철도 운행 편, T1·T2 주차장 실시간 잔여면과 요금, 여객터미널 시설 안내, 출국 준비 체크리스트와 도착지 날씨를 한 화면에서 보여 주는 무료 웹앱입니다. 공공데이터 실시간 연동, 로그인 없음."
+    />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href="https://a74650905-ux.github.io/incheon-airport-helper/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="인천공항 출국 도우미" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content="인천공항 출국 도우미 — 공항버스·공항철도 시간표, 주차 잔여면" />
+    <meta
+      property="og:description"
+      content="공항버스 첫차·막차와 시간표, 공항철도 운행 편, T1·T2 주차 잔여면, 터미널 시설, 출국 준비 체크리스트를 한 화면에서. 인천국제공항공사 공공데이터 실시간 연동, 무료."
+    />
+    <meta property="og:url" content="https://a74650905-ux.github.io/incheon-airport-helper/" />
+    <meta property="og:image" content="https://a74650905-ux.github.io/incheon-airport-helper/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="인천공항 출국 도우미 — 공항버스·공항철도 시간표, 주차 잔여면, 출국 준비 체크리스트" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="인천공항 출국 도우미" />
+    <meta
+      name="twitter:description"
+      content="공항버스·공항철도 시간표, T1·T2 주차 잔여면, 터미널 시설, 출국 준비 체크리스트를 한 화면에서."
+    />
+    <meta name="twitter:image" content="https://a74650905-ux.github.io/incheon-airport-helper/og-image.png" />
+
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+
+    <!-- 구조화 데이터 — 검색·AI가 앱의 성격과 자주 묻는 질문을 그대로 읽습니다. 본문(noscript) 문구와 같습니다. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://a74650905-ux.github.io/incheon-airport-helper/#website",
+            "url": "https://a74650905-ux.github.io/incheon-airport-helper/",
+            "name": "인천공항 출국 도우미",
+            "inLanguage": "ko-KR",
+            "description": "인천국제공항 출국 전에 확인할 공항버스·공항철도 시간표, 주차장 잔여면, 터미널 시설, 출국 준비 체크리스트를 한 화면에서 보여 주는 무료 웹앱."
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://a74650905-ux.github.io/incheon-airport-helper/#app",
+            "name": "인천공항 출국 도우미",
+            "url": "https://a74650905-ux.github.io/incheon-airport-helper/",
+            "description": "공항버스 노선별 첫차·막차와 출발 시간표, 공항철도 운행 편, T1·T2 주차장 실시간 잔여면과 요금, 여객터미널 시설 안내, 출국 준비 체크리스트, 도착지 날씨를 제공하는 무료 웹앱. 인천국제공항공사 공공데이터를 실시간으로 불러옵니다.",
+            "applicationCategory": "TravelApplication",
+            "operatingSystem": "Web",
+            "browserRequirements": "JavaScript가 켜진 최신 브라우저",
+            "inLanguage": "ko-KR",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+            "featureList": [
+              "공항버스 노선 검색과 T1·T2 종점 첫차·막차, 평일·주말 출발 시간표, 승차 위치·경유 정류장·운수사",
+              "공항철도 서울역 출발 운행 편과 직행·일반 배차 간격",
+              "T1·T2 주차장 실시간 잔여면, 단기·장기 요금, 공식 사전예약 안내, 무료 발렛파킹 조건",
+              "여객터미널 시설(약국·환전·라운지 등) 검색, 층별 모식도",
+              "출국 준비 체크리스트(브라우저 저장), 스마트패스 등록 안내, 터미널별 외투 보관",
+              "항공사·도착지를 고르는 0원 맞춤 출국 동선과 도착지 날씨"
+            ],
+            "isBasedOn": [
+              { "@type": "Dataset", "name": "인천국제공항공사_버스정보_인천국제공항 버스 정보", "url": "https://www.data.go.kr/data/15095045/openapi.do", "license": "이용허락범위 제한 없음" },
+              { "@type": "Dataset", "name": "인천국제공항공사_인천공항 공항철도 운행 정보", "url": "https://www.data.go.kr/data/15098226/openapi.do", "license": "이용허락범위 제한 없음" },
+              { "@type": "Dataset", "name": "인천국제공항공사_인천공항 주차정보", "url": "https://www.data.go.kr/data/15095047/openapi.do", "license": "이용허락범위 제한 없음" },
+              { "@type": "Dataset", "name": "인천국제공항공사_여객터미널 시설정보", "url": "https://www.data.go.kr/data/15095064/openapi.do", "license": "이용허락범위 제한 없음" }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://a74650905-ux.github.io/incheon-airport-helper/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "인천공항 공항버스 첫차·막차와 시간표는 어디서 보나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "공항버스 탭에서 노선을 서울·경기·인천·지방·심야로 걸러 찾고, 노선을 누르면 제1·2터미널 종점행 첫차와 평일·주말 출발 시각, 승차 위치와 경유 정류장, 운수사 전화번호가 나옵니다. 시간은 인천국제공항공사 공공데이터에 등록된 출발 시각이라 도로 상황에 따라 달라질 수 있으니 예매처에서 한 번 더 확인하세요."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "인천공항 주차요금은 얼마이고 예약은 언제 할 수 있나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "단기주차장은 기본 30분 1,200원, 이후 15분마다 600원, 1일 최대 24,000원입니다. 장기·예약주차장은 시간당 1,000원, 1일 최대 9,000원이라 하루 이상 세울 때 훨씬 쌉니다. 최초 10분은 무료이고, 예약주차장은 입차 45일 전부터 4시간 전까지 공식 사이트(parking.airport.kr)에서 예약합니다. 단기주차장은 높이 2.1m 이하 승용차만 들어갈 수 있습니다."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "보조배터리는 몇 개까지 기내에 가져갈 수 있나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "2026년 4월 20일 시행된 ICAO 국제기준에 따라 160Wh 이하 보조배터리를 1인당 2개까지 기내에 반입할 수 있습니다. 위탁수하물로 부칠 수 없고, 기내에서 충전이나 사용은 금지됩니다."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "겨울에 겉옷은 인천공항 어디에 맡기나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "제2터미널은 한진택배 무료 코트룸을 씁니다. 맡기는 곳은 3층 1번 게이트 옆, 찾는 곳은 1층 1번 게이트 옆이며 24시간 운영합니다. 대한항공 12월 1일~2월 28일, 아시아나항공 접수 12월 1일~16일처럼 편명·기간 조건이 있고 조건을 채우면 최장 5일까지 무료입니다. 제1터미널은 지하 1층 서편 크린업에어(06:00~22:00, 유료)를 이용합니다."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "공항철도 서울역 출발 시간표와 배차 간격은 어떻게 보나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "공항철도 탭에서 서울역 출발 기준 오늘 운행 편의 출발·도착 시각과 소요 시간을 보고, 직행과 일반을 나눠 배차 간격을 확인할 수 있습니다. 직행열차는 서울역과 인천공항2터미널을 논스톱으로 잇고, 일반열차는 1터미널에 정차한 뒤 2터미널에서 종착합니다."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "스마트패스는 어떻게 등록하고 무료인가요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "출국장 앞 키오스크나 ICN SMARTPASS 앱에서 여권·얼굴·탑승권을 등록하면 되고 등록은 무료입니다. 안면정보는 5년간 유효하고 여권을 새로 발급받으면 다시 등록해야 합니다. 출국장은 항공사와 관계없이 쓸 수 있지만 탑승구는 참여 항공사 게이트에서만 되고, 만 7세 이상 이용할 수 있습니다."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "인천공항 출국 도우미는 무료이고 개인정보를 저장하나요?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "로그인 없이 무료로 쓰는 웹앱이고 개인정보를 수집하지 않습니다. 출국 준비 체크리스트는 서버가 아니라 지금 쓰는 브라우저(localStorage)에만 저장되며, 앱 안의 라운지·직통열차·eSIM 예약 링크는 제휴 링크로 표시됩니다."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+
+    <!-- JavaScript를 실행하지 않는 크롤러·AI(네이버 예티, GPTBot, ClaudeBot, PerplexityBot 등)를 위한 요약·FAQ 본문.
+         화면을 그리는 React 앱과 같은 내용을 정적 HTML로 둡니다. JS가 켜진 브라우저에서는 보이지 않습니다. -->
+    <noscript>
+      <div
+        id="static-summary"
+        style="max-width:44rem;margin:0 auto;padding:24px 20px 48px;font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;line-height:1.65;color:#101a2b;background:#fff"
+      >
+        <h1 style="margin:0 0 8px;font-size:1.6rem;line-height:1.3">인천공항 출국 도우미</h1>
+        <p style="margin:0 0 20px;color:#3a4759">
+          인천국제공항에서 출국하기 전에 확인할 것 — 공항버스 첫차·막차와 시간표, 공항철도 운행 편, T1·T2 주차장
+          실시간 잔여면과 요금, 여객터미널 시설, 출국 준비 체크리스트, 도착지 날씨 — 를 한 화면에서 보여 주는 무료
+          웹앱입니다. 공공데이터포털의 인천국제공항공사 공공데이터 4종(버스·공항철도·주차·여객터미널 시설)을
+          실시간으로 불러오고, 로그인과 개인정보 수집이 없습니다.
+        </p>
+
+        <h2 style="margin:24px 0 8px;font-size:1.15rem">한 화면에서 볼 수 있는 것</h2>
+        <ul style="margin:0 0 8px;padding-left:1.2em">
+          <li><strong>공항버스</strong> — 노선을 서울·경기·인천·지방·심야로 걸러 찾고, 제1·2터미널 종점행 첫차와 평일·주말 출발 시각, 승차 위치, 경유 정류장, 운수사 전화번호를 봅니다.</li>
+          <li><strong>공항철도</strong> — 서울역 출발 기준 오늘 운행 편의 출발·도착 시각과 소요 시간, 직행·일반 배차 간격. 직행은 서울역~2터미널 논스톱, 일반은 1터미널 정차 후 2터미널 종착입니다.</li>
+          <li><strong>주차장</strong> — T1·T2 주차장별 실시간 잔여면과 잔여율, 단기·장기 요금, 공식 사전예약 안내, 무료 발렛파킹(대행) 조건과 대행료.</li>
+          <li><strong>시설 안내</strong> — 여객터미널 약국·환전·라운지 등 시설을 터미널·구역별로 검색하고 층별 모식도로 위치를 확인합니다.</li>
+          <li><strong>출국 준비</strong> — 여권·보조배터리·액체류·스마트패스·외투 보관 등 체크리스트(이 브라우저에만 저장), 터미널별 외투 보관 위치, 항공사·도착지를 고르는 0원 맞춤 출국 동선, 인천공항과 도착지 날씨.</li>
+        </ul>
+
+        <h2 style="margin:28px 0 8px;font-size:1.15rem">자주 묻는 질문</h2>
+        <dl style="margin:0">
+          <dt style="margin:14px 0 4px;font-weight:700">인천공항 공항버스 첫차·막차와 시간표는 어디서 보나요?</dt>
+          <dd style="margin:0 0 0 0;color:#3a4759">
+            공항버스 탭에서 노선을 서울·경기·인천·지방·심야로 걸러 찾고, 노선을 누르면 제1·2터미널 종점행 첫차와
+            평일·주말 출발 시각, 승차 위치와 경유 정류장, 운수사 전화번호가 나옵니다. 시간은 인천국제공항공사
+            공공데이터에 등록된 출발 시각이라 도로 상황에 따라 달라질 수 있으니 예매처에서 한 번 더 확인하세요.
+          </dd>
+
+          <dt style="margin:14px 0 4px;font-weight:700">인천공항 주차요금은 얼마이고 예약은 언제 할 수 있나요?</dt>
+          <dd style="margin:0;color:#3a4759">
+            단기주차장은 기본 30분 1,200원, 이후 15분마다 600원, 1일 최대 24,000원입니다. 장기·예약주차장은 시간당
+            1,000원, 1일 최대 9,000원이라 하루 이상 세울 때 훨씬 쌉니다. 최초 10분은 무료이고, 예약주차장은 입차 45일
+            전부터 4시간 전까지 공식 사이트(parking.airport.kr)에서 예약합니다. 단기주차장은 높이 2.1m 이하 승용차만
+            들어갈 수 있습니다.
+          </dd>
+
+          <dt style="margin:14px 0 4px;font-weight:700">보조배터리는 몇 개까지 기내에 가져갈 수 있나요?</dt>
+          <dd style="margin:0;color:#3a4759">
+            2026년 4월 20일 시행된 ICAO 국제기준에 따라 160Wh 이하 보조배터리를 1인당 2개까지 기내에 반입할 수
+            있습니다. 위탁수하물로 부칠 수 없고, 기내에서 충전이나 사용은 금지됩니다.
+          </dd>
+
+          <dt style="margin:14px 0 4px;font-weight:700">겨울에 겉옷은 인천공항 어디에 맡기나요?</dt>
+          <dd style="margin:0;color:#3a4759">
+            제2터미널은 한진택배 무료 코트룸을 씁니다. 맡기는 곳은 3층 1번 게이트 옆, 찾는 곳은 1층 1번 게이트
+            옆이며 24시간 운영합니다. 대한항공 12월 1일~2월 28일, 아시아나항공 접수 12월 1일~16일처럼 편명·기간
+            조건이 있고 조건을 채우면 최장 5일까지 무료입니다. 제1터미널은 지하 1층 서편 크린업에어(06:00~22:00,
+            유료)를 이용합니다.
+          </dd>
+
+          <dt style="margin:14px 0 4px;font-weight:700">공항철도 서울역 출발 시간표와 배차 간격은 어떻게 보나요?</dt>
+          <dd style="margin:0;color:#3a4759">
+            공항철도 탭에서 서울역 출발 기준 오늘 운행 편의 출발·도착 시각과 소요 시간을 보고, 직행과 일반을 나눠
+            배차 간격을 확인할 수 있습니다. 직행열차는 서울역과 인천공항2터미널을 논스톱으로 잇고, 일반열차는
+            1터미널에 정차한 뒤 2터미널에서 종착합니다.
+          </dd>
+
+          <dt style="margin:14px 0 4px;font-weight:700">스마트패스는 어떻게 등록하고 무료인가요?</dt>
+          <dd style="margin:0;color:#3a4759">
+            출국장 앞 키오스크나 ICN SMARTPASS 앱에서 여권·얼굴·탑승권을 등록하면 되고 등록은 무료입니다. 안면정보는
+            5년간 유효하고 여권을 새로 발급받으면 다시 등록해야 합니다. 출국장은 항공사와 관계없이 쓸 수 있지만
+            탑승구는 참여 항공사 게이트에서만 되고, 만 7세 이상 이용할 수 있습니다.
+          </dd>
+
+          <dt style="margin:14px 0 4px;font-weight:700">인천공항 출국 도우미는 무료이고 개인정보를 저장하나요?</dt>
+          <dd style="margin:0;color:#3a4759">
+            로그인 없이 무료로 쓰는 웹앱이고 개인정보를 수집하지 않습니다. 출국 준비 체크리스트는 서버가 아니라 지금
+            쓰는 브라우저(localStorage)에만 저장되며, 앱 안의 라운지·직통열차·eSIM 예약 링크는 제휴 링크로
+            표시됩니다.
+          </dd>
+        </dl>
+
+        <p style="margin:28px 0 0;padding-top:16px;border-top:1px solid #dfe4ec;color:#5a6779;font-size:.92rem">
+          자료 출처: 인천국제공항공사 공공데이터포털(data.go.kr) 버스·공항철도·주차·여객터미널 시설정보(이용허락범위
+          제한 없음) · 날씨는 노르웨이 기상청(MET Norway, CC BY 4.0). 실시간 화면을 보려면 브라우저의 JavaScript를
+          켜 주세요.
+        </p>
+      </div>
+    </noscript>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
