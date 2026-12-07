@@ -1,14 +1,16 @@
 # 배포 기록 — ✈️ 인천공항 출국 도우미
 
-## v16 (2026-12-08 새벽) — 검색·AI 노출(SEO·AEO·GEO) 보강 · **아직 배포하지 않음**
+## v16 (2026-12-08 새벽) — 검색·AI 노출(SEO·AEO·GEO) 보강 + 딸기 검수 P1·P2·P3 반영 · **배포 완료**
 
-React SPA 라서 JS를 실행하지 않는 크롤러(네이버 예티, GPTBot·ClaudeBot·PerplexityBot 등)가 빈 `<div id="root"></div>`만 읽던 문제를 고쳤습니다. 화면 UI·데이터 호출·제휴 링크는 그대로입니다.
+React SPA 라서 JS를 실행하지 않는 크롤러(네이버 예티, GPTBot·ClaudeBot·PerplexityBot 등)가 빈 `<div id="root"></div>`만 읽던 문제를 고쳤습니다. 이어 딸기(`@gang51`) 사전 검수 보고서(`0-qa-seo-aeo-geo-airport-dolbom.md`, 2026-12-08 01:3x)의 P1·P2·P3를 반영해 배포했습니다. 화면 UI·데이터 호출·제휴 링크는 그대로입니다.
 
 ### 바꾼 것
 
 | 파일 | 내용 |
 |---|---|
-| `source/index.html` | title(42자)·description(149자) 확장, `robots` 메타, canonical, Open Graph 9종(og:image 포함)·Twitter 카드 4종, JSON-LD 1블록(`WebSite`·`WebApplication`·`FAQPage`), `<noscript>` 정적 요약 + FAQ 7문항(2,190자) |
+| `source/index.html` | title **27자**(`인천공항 출국 도우미 — 공항버스·주차·출국 준비`)·description **79자**(핵심 앞배치), `robots` 메타, canonical, Open Graph 10종(og:image 포함)·Twitter 카드 5종(`twitter:image:alt` 추가), JSON-LD 1블록(`WebSite`·`WebApplication`·`FAQPage`), `<noscript>` 정적 요약 + FAQ 7문항(2,205자) |
+| `source/index.html` — 검수 P1 | JSON-LD `featureList`·`<noscript>` 본문에 남아 있던 **`0원 맞춤` 2곳 삭제** → `맞춤 출국 동선`(12/6 삭제 요청분. 라이브 번들 문구와 일치) |
+| `source/index.html` — 검수 P3 | 보조배터리 FAQ를 **ICAO 확정(2026-03-27)·국내 시행(2026-04-20) 구분**으로 정밀화 — JSON-LD와 noscript 같은 문장 |
 | `source/src/i18n.tsx` | 런타임 `document.title` 이 짧은 제목으로 `<title>` 을 덮어쓰던 것을 index.html 과 같은 문장으로 통일 (ko/en) |
 | `source/public/robots.txt` | 전체 허용 + Yeti·Googlebot·GPTBot·OAI-SearchBot·ChatGPT-User·ClaudeBot·PerplexityBot·Google-Extended 명시 허용 + Sitemap 줄 |
 | `source/public/sitemap.xml` | 라이브 URL 1건, lastmod 2026-12-08 |
@@ -17,21 +19,22 @@ React SPA 라서 JS를 실행하지 않는 크롤러(네이버 예티, GPTBot·C
 
 ### 빌드
 
-- `tsc --noEmit` 통과, `vite build` → `index.html` 18,724 B(전 1,085 B) · `assets/index-DUyaHafb.js` 282,768 B · `assets/index-CVbBpuK1.css` 60,433 B(그대로).
-- 새 JS 해시는 `index-D8j8LSdI` → `index-DUyaHafb`(i18n 제목 한 줄 수정). 이전 빌드 파일은 10분 HTML 캐시 대응으로 그대로 남겼습니다.
+- `tsc --noEmit` 통과, `vite build` → `index.html` 18,756 B(전 1,085 B) · `assets/index-c4KpEXi6.js` 282,734 B · `assets/index-CVbBpuK1.css` 60,433 B(그대로).
+- 새 JS 해시는 `index-D8j8LSdI` → (1차) `index-DUyaHafb` → (검수 반영) **`index-c4KpEXi6`**. 이전 빌드 파일은 10분 HTML 캐시 대응으로 그대로 남겼습니다.
 - `robots.txt`·`sitemap.xml`·`og-image.png` 는 `source/public/` 에서 vite 가 dist 루트로 복사합니다.
 
-### 검증 (2026-12-08 01:1x KST, 127.0.0.1 로컬 서버 · Chromium 390×844 DPR2 · ko-KR/Asia-Seoul)
+### 검증 (2026-12-08 01:4x KST · 로컬 127.0.0.1 서버 + 라이브 GitHub Pages · Chromium 390×844 DPR2 · ko-KR/Asia-Seoul)
 
 | 항목 | 결과 |
 |---|---|
 | 콘솔 에러 · 페이지 예외 · 실패 요청 | 0 / 0 / 0 |
 | 가로 넘침 | 0 (`scrollWidth` 390 = `clientWidth` 390) |
 | 홈 타일 → 공항버스·공항철도·주차장·시설 안내·출국 준비 | 5개 모두 클릭·렌더 정상, 화면 깨짐 없음 |
-| JS 끈 크롤러 화면 | 본문 2,190자, h1 `인천공항 출국 도우미`, FAQ 7문항 그대로 읽힘 |
-| 헤드 | title 42자 · description 149자 · canonical 1 · og 9 · twitter 4 · JSON-LD `WebSite`/`WebApplication`/`FAQPage` |
+| JS 끈 크롤러 화면 | 본문 2,205자, h1 `인천공항 출국 도우미`, FAQ 7문항 그대로 읽힘, **`0원 맞춤` 0건** |
+| 헤드 | title 27자 · description 79자 · canonical 1 · og 10 · twitter 5(`twitter:image:alt` 포함) · JSON-LD `WebSite`/`WebApplication`/`FAQPage` |
 | 구조화 데이터 ↔ 본문 | FAQ 7문항 Q/A 14건 전부 noscript 본문과 문자열 일치(JSON 파싱 정상) |
-| `robots.txt`·`sitemap.xml`·`og-image.png` | 로컬 200 · 508 B / 295 B / 45,907 B |
+| `robots.txt`·`sitemap.xml`·`og-image.png` | 로컬·라이브 모두 200 · 508 B / 295 B / 45,907 B |
+| 라이브 자산 | `assets/index-c4KpEXi6.js` 200(282,734 B) · `assets/index-CVbBpuK1.css` 200(60,433 B) — 흰 화면 위험 없음 |
 | 인증키·개인정보 | `DATA_GO_KR_KEY`·`serviceKey`·`Bearer`·`api_key`·이메일·전화번호 0건 |
 
 - 로컬 검증에서는 운영 Worker 가 **배포 오리진만 CORS 허용**해서, 미리 받아 둔 실시간 응답(fixtures: 버스·철도·주차·시설·날씨)을 라우트에서 대신 응답시켰습니다. 앱 코드와 파싱 경로는 그대로이고, 배포 후 라이브에서 한 번 더 확인해야 합니다.
@@ -39,8 +42,10 @@ React SPA 라서 JS를 실행하지 않는 크롤러(네이버 예티, GPTBot·C
 
 ### 배포 상태
 
-- **push 하지 않았습니다.** 2026-12-04 사전 검수 지침에 따라 딸기(`@gang51`) 검수 후 배포합니다.
-- 배포 후 남은 일: Google Search Console·네이버 서치어드바이저에 `sitemap.xml` 제출(계정 로그인 필요), 라이브에서 `og-image.png` 응답과 JS 끈 본문 재확인.
+- **배포 완료** — `5bb0066..1e7f743` push (2026-12-08 01:4x KST), GitHub Pages 빌드 `built`.
+- 라이브 실측: `https://a74650905-ux.github.io/incheon-airport-helper/` 200(18,756 B), 홈·공항버스·공항철도·주차장·출국 준비 탭 모두 렌더 정상(실시간 데이터 177개 노선 수신), 콘솔 에러·실패 요청 0, 가로 넘침 0.
+- 스크린샷: `downloads/seo-qc/live/airport-01-home.png` ~ `airport-05-check.png`, JS 끈 화면 `airport-99-nojs.png`.
+- 남은 일(사람 손 필요): Google Search Console·네이버 서치어드바이저·Bing 웹마스터도구에 `sitemap.xml` 직접 제출. 프로젝트 페이지라 호스트 루트 `robots.txt`가 없어 `Sitemap:` 지시가 읽히지 않습니다(딸기 P2-2).
 
 ## v15 (2026-12-07 새벽) — 딸기 교차 검수 P1·P2·P3 반영 (항공사-터미널 불일치 · 홈 배지 잘림 · 출국장 문구)
 
