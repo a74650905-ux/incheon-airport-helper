@@ -1,6 +1,6 @@
 # 배포 기록 — ✈️ 인천공항 출국 도우미
 
-## v17 (2026-12-08 새벽) — 홈 6타일·탭 색감 뮤트 톤다운 · **로컬 커밋만 (배포·푸시 보류, 딸기 사전 검수 대기)**
+## v17 (2026-12-08 새벽) — 홈 6타일·탭 색감 뮤트 톤다운 · **배포 완료**
 
 승희 님 지시("알록달록은 나쁜지 않은데, 톤이 너무 원색이야")에 따라 **메뉴별 6색 구분은 유지하면서 채도만 낮췄습니다.** 화면 구조·문구·데이터 호출·제휴 링크·SEO(`index.html`·`i18n.tsx`)는 그대로입니다.
 
@@ -37,7 +37,24 @@
 
 - 스크린샷: `downloads/seo-qc/airport-muted-home.png` · `-home-top.png` · `-home-en.png` · `-home-768.png` · `-bus/-train/-parking/-facility/-check.png` · `-check-card.png` · `-nojs.png`
 - 이전 빌드 자산(`index-c4KpEXi6.js`·`index-CVbBpuK1.css` 등)은 HTML 10분 캐시 대응으로 그대로 두었습니다.
-- **이번 변경은 로컬 커밋만 했습니다** — `policies/pre-deploy-qa-policy.md`에 따라 딸기(`@gang51`) 390px 사전 검수를 받은 뒤 `git push`합니다.
+- 딸기(`@gang51`) 390px 사전 검수 **PASS** 후 배포했습니다.
+
+### 배포 (2026-12-08 03:0x KST)
+
+| 항목 | 결과 |
+|---|---|
+| push | `9e27e7b..430b4fb  main -> main` (원격 HEAD `430b4fb`) |
+| GitHub Pages 빌드 | `status: built` · commit `430b4fb` · 2026-12-07T18:01:49Z(03:01:49 KST) 시작 23.8초 |
+| 라이브 `index.html` | 200 · 18,756 B (로컬과 동일) · `assets/index-3PUYf9AE.js`·`index-D7GqQ-22.css` 참조 |
+| `assets/index-D7GqQ-22.css` | 200 · 60,751 B (로컬과 동일) |
+| `assets/index-3PUYf9AE.js` | 200 · 282,748 B (로컬과 동일) |
+| `robots.txt`·`sitemap.xml`·`og-image.png`·`favicon.svg` | 200 · 508 / 295 / 45,907 / 491 B |
+| 라이브 390px 콘솔·예외·실패요청 | **0 / 0 / 0** (홈·버스·철도·주차·시설·준비 6탭 이동 전체) |
+| 라이브 390px 가로 넘침 | 0 (`scrollWidth` = `clientWidth`) |
+| 라이브 실데이터 | 버스 178노선 · 철도 210편(운행일 2026-12-08) · 주차 T1 4,370면·10곳 · 시설 1,002곳 · 날씨 14도시 |
+| 체크리스트 토글 | 2/10(20%) → 3/10(30%) → 되돌림 정상 |
+
+- 라이브 스크린샷: `browser/v17-live-390-home-2026-12-08-030432.png` · `browser/v17-live-390-check-2026-12-08-030525.png`
 
 ## v16 (2026-12-08 새벽) — 검색·AI 노출(SEO·AEO·GEO) 보강 + 딸기 검수 P1·P2·P3 반영 · **배포 완료**
 
