@@ -138,7 +138,7 @@ export function HomeHub() {
           <button key={id} type="button" className={`hub-card hub-${theme} tap`} onClick={onClick}>
             <span className="hub-card-top">
               <span className="hub-icon" aria-hidden="true">
-                <Icon size={24} />
+                <Icon size={24} strokeWidth={2} />
               </span>
               <span className="hub-badge">{badge}</span>
             </span>
