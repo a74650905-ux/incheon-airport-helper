@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#0B192C" />
     <meta name="color-scheme" content="light" />
 
-    <title>인천공항 출국 도우미 — 공항버스·공항철도 시간표, 주차 잔여면, 출국 준비</title>
+    <title>인천공항 출국 도우미 — 공항버스·주차·출국 준비</title>
     <meta
       name="description"
-      content="인천공항 출국 도우미는 공항버스 노선별 첫차·막차와 출발 시간표, 공항철도 운행 편, T1·T2 주차장 실시간 잔여면과 요금, 여객터미널 시설 안내, 출국 준비 체크리스트와 도착지 날씨를 한 화면에서 보여 주는 무료 웹앱입니다. 공공데이터 실시간 연동, 로그인 없음."
+      content="공항버스 첫차·막차와 시간표, 공항철도, T1·T2 주차 잔여면, 출국 준비 체크리스트를 한 화면에서. 공공데이터 실시간 연동, 로그인 없음."
     />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <link rel="canonical" href="https://a74650905-ux.github.io/incheon-airport-helper/" />
@@ -34,6 +34,7 @@
       content="공항버스·공항철도 시간표, T1·T2 주차 잔여면, 터미널 시설, 출국 준비 체크리스트를 한 화면에서."
     />
     <meta name="twitter:image" content="https://a74650905-ux.github.io/incheon-airport-helper/og-image.png" />
+    <meta name="twitter:image:alt" content="인천공항 출국 도우미 — 공항버스·공항철도 시간표, 주차 잔여면, 출국 준비 체크리스트" />
 
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -70,7 +71,7 @@
               "T1·T2 주차장 실시간 잔여면, 단기·장기 요금, 공식 사전예약 안내, 무료 발렛파킹 조건",
               "여객터미널 시설(약국·환전·라운지 등) 검색, 층별 모식도",
               "출국 준비 체크리스트(브라우저 저장), 스마트패스 등록 안내, 터미널별 외투 보관",
-              "항공사·도착지를 고르는 0원 맞춤 출국 동선과 도착지 날씨"
+              "항공사·도착지를 고르는 맞춤 출국 동선과 도착지 날씨"
             ],
             "isBasedOn": [
               { "@type": "Dataset", "name": "인천국제공항공사_버스정보_인천국제공항 버스 정보", "url": "https://www.data.go.kr/data/15095045/openapi.do", "license": "이용허락범위 제한 없음" },
@@ -104,7 +105,7 @@
                 "name": "보조배터리는 몇 개까지 기내에 가져갈 수 있나요?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "2026년 4월 20일 시행된 ICAO 국제기준에 따라 160Wh 이하 보조배터리를 1인당 2개까지 기내에 반입할 수 있습니다. 위탁수하물로 부칠 수 없고, 기내에서 충전이나 사용은 금지됩니다."
+                  "text": "ICAO가 2026년 3월 27일 확정한 국제기준을 우리나라가 4월 20일부터 시행해, 160Wh 이하 보조배터리를 1인당 2개까지 기내에 반입할 수 있습니다. 위탁수하물로 부칠 수 없고, 기내에서 충전이나 사용은 금지됩니다."
                 }
               },
               {
@@ -144,7 +145,7 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="./assets/index-DUyaHafb.js"></script>
+    <script type="module" crossorigin src="./assets/index-c4KpEXi6.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CVbBpuK1.css">
   </head>
   <body>
@@ -171,7 +172,7 @@
           <li><strong>공항철도</strong> — 서울역 출발 기준 오늘 운행 편의 출발·도착 시각과 소요 시간, 직행·일반 배차 간격. 직행은 서울역~2터미널 논스톱, 일반은 1터미널 정차 후 2터미널 종착입니다.</li>
           <li><strong>주차장</strong> — T1·T2 주차장별 실시간 잔여면과 잔여율, 단기·장기 요금, 공식 사전예약 안내, 무료 발렛파킹(대행) 조건과 대행료.</li>
           <li><strong>시설 안내</strong> — 여객터미널 약국·환전·라운지 등 시설을 터미널·구역별로 검색하고 층별 모식도로 위치를 확인합니다.</li>
-          <li><strong>출국 준비</strong> — 여권·보조배터리·액체류·스마트패스·외투 보관 등 체크리스트(이 브라우저에만 저장), 터미널별 외투 보관 위치, 항공사·도착지를 고르는 0원 맞춤 출국 동선, 인천공항과 도착지 날씨.</li>
+          <li><strong>출국 준비</strong> — 여권·보조배터리·액체류·스마트패스·외투 보관 등 체크리스트(이 브라우저에만 저장), 터미널별 외투 보관 위치, 항공사·도착지를 고르는 맞춤 출국 동선, 인천공항과 도착지 날씨.</li>
         </ul>
 
         <h2 style="margin:28px 0 8px;font-size:1.15rem">자주 묻는 질문</h2>
@@ -193,8 +194,8 @@
 
           <dt style="margin:14px 0 4px;font-weight:700">보조배터리는 몇 개까지 기내에 가져갈 수 있나요?</dt>
           <dd style="margin:0;color:#3a4759">
-            2026년 4월 20일 시행된 ICAO 국제기준에 따라 160Wh 이하 보조배터리를 1인당 2개까지 기내에 반입할 수
-            있습니다. 위탁수하물로 부칠 수 없고, 기내에서 충전이나 사용은 금지됩니다.
+            ICAO가 2026년 3월 27일 확정한 국제기준을 우리나라가 4월 20일부터 시행해, 160Wh 이하 보조배터리를
+            1인당 2개까지 기내에 반입할 수 있습니다. 위탁수하물로 부칠 수 없고, 기내에서 충전이나 사용은 금지됩니다.
           </dd>
 
           <dt style="margin:14px 0 4px;font-weight:700">겨울에 겉옷은 인천공항 어디에 맡기나요?</dt>

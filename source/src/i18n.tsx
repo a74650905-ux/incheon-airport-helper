@@ -556,7 +556,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang
     document.title =
       lang === 'ko'
-        ? '인천공항 출국 도우미 — 공항버스·공항철도 시간표, 주차 잔여면, 출국 준비'
+        ? '인천공항 출국 도우미 — 공항버스·주차·출국 준비'
         : 'Incheon Airport Departure Guide — Bus & AREX times, parking, departure prep'
   }, [lang])
 
