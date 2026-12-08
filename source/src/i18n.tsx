@@ -488,7 +488,7 @@ const STRINGS: Record<string, Pair> = {
   'footer.source': ['자료 출처: 인천국제공항공사 (공공데이터포털 data.go.kr · 이용허락범위 제한 없음)', 'Source: Incheon International Airport Corporation (data.go.kr open data, no usage restrictions)'],
   'footer.body': ['버스·철도·주차 정보와 여객터미널 시설정보를 인천국제공항공사 공공데이터로 받아 표시합니다. 버스·철도·주차는 통신 장애나 일시적 제공 중단 때 예시 값으로 대체되고, 시설정보는 불러오지 못하면 안내와 새로고침만 표시합니다. 실제 이용 전 인천공항 공식 안내를 확인해 주세요.', 'Bus, rail, parking and terminal facility data come from Incheon Airport’s open data. Bus, rail and parking fall back to sample values during outages; facility data shows a notice and refresh instead. Please confirm details with the airport’s official guidance before you travel.'],
   'footer.weather': ['예보는 도시 현지 시각 기준이며, 실제 날씨와 다를 수 있습니다.', 'Forecasts follow each city’s local time and may differ from actual conditions.'],
-  'footer.privacy': ['개인정보를 수집하지 않습니다 · 출국 준비 체크리스트는 이 브라우저에만 저장됩니다.', 'No personal data is collected · your checklist is stored only in this browser.'],
+  'footer.privacy': ['회원가입·이름·연락처는 받지 않습니다 · 방문 통계는 Google 애널리틱스(GA4)로만 확인합니다 · 출국 준비 체크리스트는 이 브라우저에만 저장됩니다.', 'No sign-up, name or contact details · visit statistics come from Google Analytics (GA4) only · your checklist is saved in this browser only.'],
   'footer.licence': ['라이선스', 'licence'],
 }
 
