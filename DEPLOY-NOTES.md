@@ -1,6 +1,6 @@
 # 배포 기록 — ✈️ 인천공항 출국 도우미
 
-## v19 (2026-12-08 오후) — 홈 상단 6개 타일 아래 '미리 예약해 두면 편해요' 제휴 타일 · **로컬 커밋, 배포 보류**
+## v19 (2026-12-08 오후) — 홈 상단 6개 타일 아래 '미리 예약해 두면 편해요' 제휴 타일 · **배포 완료(94725f1)**
 
 승희 님 지시("체크리스트 바로 밑에 제휴 링크")가 이어서 **"체크리스트 위쪽, 상단 6개 메뉴 타일 바로 아래"**로 확정되고 "링크 살아 있는지도 확인"이 추가된 건입니다. 제휴 클릭이 목적이라 체크리스트보다 먼저 보이게 올렸습니다.
 
@@ -40,7 +40,25 @@
 | 출국 준비 탭 회귀 | `#partners` 제휴 3종·고지문·안내문 그대로, 넘침 0 |
 
 - 스크린샷: `downloads/airport-ga4/home-affiliate-390.png` (타일 마지막 줄~제휴~체크리스트) · `home-affiliate-full-390.png` (전체 스크롤) · `home-affiliate-390-context.png` · `home-affiliate-390-en.png` · `home-affiliate-720.png` · `check-tab-partners-390.png`
-- `policies/pre-deploy-qa-policy.md` 에 따라 **딸기(@gang51) 390px 사전 검수 전이라 push 하지 않았습니다.**
+- `policies/pre-deploy-qa-policy.md` 에 따라 딸기(@gang51) 390px 사전 검수를 먼저 받아 **PASS** 판정을 받은 뒤 배포했습니다(아래).
+
+### 라이브 배포 · 실서비스 검증 (2026-12-08 17:1x KST)
+
+- 푸시: `003f944..94725f1 main -> main` → GitHub Pages 빌드 `built`(커밋 `94725f1`, 2026-12-08 08:10:38 UTC)
+- 라이브 HTML 이 새 빌드 자산(`assets/index-BkAfv416.js` 200·284,467바이트 / `assets/index-BUTLeaN4.css` 200·62,946바이트)을 참조, index.html 200(19,060바이트)
+
+| 항목 | 결과 (라이브 https://a74650905-ux.github.io/incheon-airport-helper/ · Chromium 390×844 DPR2 ko-KR 모바일) |
+|---|---|
+| 콘솔 오류·경고 / 페이지 예외 / 실패 요청 | **0 / 0 / 0** (콘솔 메시지 총 0건) |
+| 4xx·5xx 응답 | **0건** (응답 22건 전부 2xx·3xx) |
+| GA4 `gtag/js?id=G-14RZ1D515N` | **HTTP 200** |
+| GA4 `/g/collect` | **HTTP 204** (`en=page_view`) |
+| 제휴 섹션 렌더 | 제목 '미리 예약해 두면 편해요' · 태그 '제휴' · 카드 3장(eSIM 전체 폭 354×54 · 라운지 173×54 · 직통열차 173×54) · 대가성 고지문 표시 |
+| 링크 | eSIM `3ha.in/r/974302` · 라운지 `3ha.in/r/974294` · 직통열차 `3ha.in/r/974313`, `rel="noopener noreferrer sponsored"`·`target="_blank"` 유지 |
+| 가로 넘침 | `scrollWidth 390 = clientWidth 390`, 뷰포트를 넘는 요소 **0건** |
+| 위치 | 타일 그리드 bottom 743 → 제휴 top 761(18px) → bottom 950 → 체크리스트 top 972(22px), 섹션 높이 190px (로컬 검증값과 동일) |
+
+- 라이브 스크린샷: `downloads/airport-ga4/live-home-affiliate-390.png`(첫 화면) · `live-home-affiliate-390-inview.png`(제휴 섹션 전체 보임) · `live-home-affiliate-390-full.png`(전체) · `live-home-affiliate-section-390.png`(섹션 크롭)
 
 ## v18 (2026-12-08 오후) — 방문 통계 GA4 도입 · 개인정보 안내 문구 정정 · **배포 완료**
 
