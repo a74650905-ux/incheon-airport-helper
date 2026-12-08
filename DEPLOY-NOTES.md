@@ -1,6 +1,6 @@
 # 배포 기록 — ✈️ 인천공항 출국 도우미
 
-## v20 (2026-12-08 저녁) — 제휴 타일에 아고다·트립닷컴 추가 · **로컬 커밋(5434c77), 배포 보류**
+## v20 (2026-12-08 저녁) — 제휴 타일에 아고다·트립닷컴 추가 · **배포 완료(e727a29)**
 
 승희 님 확정안(`1️⃣ 아고다·트립닷컴 둘 다 세시간전 링크로 먼저 붙여서 검은망고 보내고, 승인 후 트립닷컴만 직접 링크로 갈아끼우기`)에 따라, 세시간전 스튜디오(`https://3hoursahead.com/ko/studio`, AID `159357`)에서 **상시 링크 2종을 새로 발급**해 홈과 `출국 준비` 탭에 붙였습니다. 기존 발급분에는 아고다 11/17 오사카 난바 특정 호텔 링크만 있어 범용 링크가 없었습니다.
 
@@ -38,7 +38,23 @@
 | 타입 검사 | `tsc --noEmit` 통과 · 번들에 인증키 없음 |
 
 - 스크린샷: `downloads/airport-ga4/home-affiliate-5items-390.png` · `home-affiliate-5items-full-390.png` · `home-affiliate-5items-390-en.png` · `check-tab-partners-5items-390.png`
-- `policies/pre-deploy-qa-policy.md` 에 따라 **딸기(@gang51) 390px 사전 검수 전이라 푸시하지 않았습니다**. PASS 후 `main` 푸시 → GitHub Pages 반영 → 라이브에서 링크 5종 재확인.
+- `policies/pre-deploy-qa-policy.md` 에 따라 **딸기(@gang51) 390px 사전 검수 PASS** 판정 후 배포했습니다.
+
+### 라이브 배포 · 검증 (2026-12-08 17:5x~18:0x KST)
+
+| 항목 | 결과 |
+|---|---|
+| 푸시 | `main` `9a9a0c5..e727a29` (5434c77 기능 커밋 + e727a29 배포 기록) → `origin/main` 반영 |
+| GitHub Pages 빌드 | 커밋 `e727a293a105c04cd37d552118e80defcca4746c` · `status: built` (2026-12-08T08:57:05Z) · `error: null` |
+| 라이브 번들 | `https://a74650905-ux.github.io/incheon-airport-helper/` 가 `./assets/index-x5rD0oaN.js` · `./assets/index-BNhllSpi.css` 서빙 |
+| 홈 5종 카드 | `미리 예약해 두면 편해요` + `제휴` 태그 · 카드 5장(eSIM 354×54 전폭, 나머지 173×54 2단) · 아이콘 5/5 · 텍스트 넘침 0 |
+| 카드 링크 | eSIM `974302` · 라운지 `974294` · 직통열차 `974313` · 아고다 `1036583` · 트립닷컴 `1036591` — 모두 `https://3ha.in/r/…`, `target=_blank`, `rel="noopener noreferrer sponsored"` |
+| 콘솔·예외 | 콘솔 메시지 0건 · 페이지 예외 0건 · 요청 실패 0건 · 4xx·5xx 0건(응답 24건) |
+| 가로 넘침 | `scrollWidth 390 = clientWidth 390`, 뷰포트를 넘는 요소 0건 |
+| GA4 | `gtag/js?id=G-14RZ1D515N` HTTP **200** · `/g/collect` HTTP **204** 2건(page_view + user_engagement) |
+
+- 검증 환경: Chromium headless 390×844 · DPR2 · ko-KR 모바일 UA(SM-F731N).
+- 스크린샷: `downloads/airport-ga4/live-home-5items-390.png`(뷰포트) · `live-home-5items-390-full.png`(전체) · `live-home-5items-390-section.png`(섹션)
 
 ## v19 (2026-12-08 오후) — 홈 상단 6개 타일 아래 '미리 예약해 두면 편해요' 제휴 타일 · **배포 완료(94725f1)**
 
