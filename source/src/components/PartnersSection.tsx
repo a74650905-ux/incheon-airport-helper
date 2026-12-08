@@ -78,3 +78,62 @@ export function PartnersSection() {
     </section>
   )
 }
+
+/**
+ * 홈 화면의 컴팩트 제휴 타일 — 상단 6개 메뉴 타일 바로 아래에서 체크리스트 위에 놓습니다.
+ * 링크·rel·고지 문구는 위 PartnersSection 과 같은 값을 쓰고, 카드만 2단으로 줄여 높이를 아낍니다.
+ * (eSIM 은 한 줄 전체를 쓰는 대표 카드, 라운지·직통열차는 반씩 나눠 2단)
+ */
+export function HomePartners() {
+  const { t } = useI18n()
+  const items: { id: Partner['id']; wide: boolean; descKey: string; theme: string }[] = [
+    { id: 'esim', wide: true, descKey: 'partner.esimHomeDesc', theme: 'hub-blue' },
+    { id: 'lounge', wide: false, descKey: 'partner.loungeHomeDesc', theme: 'hub-amber' },
+    { id: 'train', wide: false, descKey: 'partner.trainHomeDesc', theme: 'hub-indigo' },
+  ]
+
+  return (
+    <section className="hub-partners" aria-labelledby="hub-partners-title">
+      <div className="hub-partners-head">
+        <h2 id="hub-partners-title" className="hub-partners-title">
+          {t('partner.homeTitle')}
+        </h2>
+        <span className="hub-partners-tag">{t('partner.homeTag')}</span>
+      </div>
+
+      <ul className="hub-partners-grid">
+        {items.map(({ id, wide, descKey, theme }) => {
+          const Glyph = PARTNER_ICONS[id]
+          const keys = PARTNER_KEYS[id]
+          return (
+            <li key={id} className={wide ? 'hub-partners-wide' : undefined}>
+              <a
+                className={`hub-partner tap ${theme}`}
+                href={PARTNER_URLS[id]}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+              >
+                <span className="hub-partner-icon" aria-hidden="true">
+                  <Glyph size={18} />
+                </span>
+                <span className="hub-partner-text">
+                  <strong>{t(keys.title)}</strong>
+                  <small>{t(descKey)}</small>
+                </span>
+                <span className="hub-partner-go" aria-hidden="true">
+                  {wide && <span>{t('partner.go')}</span>}
+                  <ArrowUpRightIcon size={13} />
+                </span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+
+      <p className="hub-partners-note">
+        <InfoIcon size={12} />
+        <span>{t('partner.disclosure')}</span>
+      </p>
+    </section>
+  )
+}

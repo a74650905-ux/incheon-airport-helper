@@ -482,6 +482,12 @@ const STRINGS: Record<string, Pair> = {
   'partner.trainDesc': ['서울역 ↔ 인천공항 AREX 직통열차 편도', 'Seoul Station ↔ Incheon Airport, one way'],
   'partner.esim': ['해외 eSIM', 'Travel eSIM'],
   'partner.esimDesc': ['전세계 130여 개국 데이터 eSIM', 'Data eSIM for 130+ countries'],
+  // 홈(타일 바로 아래) 컴팩트 제휴 타일 — 문구만 짧게 줄이고 링크·고지문은 아래와 같습니다.
+  'partner.homeTitle': ['미리 예약해 두면 편해요', 'Worth booking ahead'],
+  'partner.homeTag': ['제휴', 'Partner'],
+  'partner.esimHomeDesc': ['130여 개국 · 도착 후 바로 사용', '130+ countries · use on arrival'],
+  'partner.loungeHomeDesc': ['1인 입장권', '1-person pass'],
+  'partner.trainHomeDesc': ['서울역 ↔ 공항', 'Seoul Stn ↔ ICN'],
   'partner.go': ['바로가기', 'Open'],
   'partner.pending': ['준비 중', 'Coming soon'],
   'partner.note': ['예약·결제 조건 및 환불 규정은 이동한 제휴사 페이지에서 확인해 주세요.', 'Check booking and refund terms on the partner page.'],

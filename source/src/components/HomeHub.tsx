@@ -14,6 +14,7 @@ import {
   SunIcon,
   TrainIcon,
 } from './Icons'
+import { HomePartners } from './PartnersSection'
 
 export function HomeHub() {
   const { setTab, terminal, bus, train, parking, facility, checklist } = useApp()
@@ -154,6 +155,9 @@ export function HomeHub() {
           </button>
         ))}
       </div>
+
+      {/* 출국 전 미리 준비 — 6개 타일 바로 아래에 제휴 3종(eSIM·라운지·직통열차)을 컴팩트하게 놓습니다. */}
+      <HomePartners />
 
       {/* 공항 출발 전 준비 — 출국 준비 탭 안으로 들어가지 않고 홈에서 바로 체크/해제합니다. */}
       <section className="hub-check" aria-labelledby="hub-check-title">

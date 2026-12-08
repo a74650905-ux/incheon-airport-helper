@@ -1,5 +1,47 @@
 # 배포 기록 — ✈️ 인천공항 출국 도우미
 
+## v19 (2026-12-08 오후) — 홈 상단 6개 타일 아래 '미리 예약해 두면 편해요' 제휴 타일 · **로컬 커밋, 배포 보류**
+
+승희 님 지시("체크리스트 바로 밑에 제휴 링크")가 이어서 **"체크리스트 위쪽, 상단 6개 메뉴 타일 바로 아래"**로 확정되고 "링크 살아 있는지도 확인"이 추가된 건입니다. 제휴 클릭이 목적이라 체크리스트보다 먼저 보이게 올렸습니다.
+
+### 바꾼 것
+
+| 파일 | 내용 |
+|---|---|
+| `source/src/components/PartnersSection.tsx` | `HomePartners` 추가 — 기존 `PARTNER_URLS`·`PARTNER_KEYS`·`PARTNER_ICONS` 를 그대로 쓰고 카드만 2단(대표 eSIM 1줄 + 라운지·직통열차 반씩)으로 축소 |
+| `source/src/components/HomeHub.tsx` | 6개 타일 그리드와 `hub-check`(공항 출발 전 준비) 사이에 `<HomePartners />` 배치 |
+| `source/src/i18n.tsx` | `partner.homeTitle`(미리 예약해 두면 편해요) · `partner.homeTag`(제휴) · `partner.esimHomeDesc` · `partner.loungeHomeDesc` · `partner.trainHomeDesc` 추가. 링크·`rel`·대가성 고지문(`partner.disclosure`)은 기존 문구 그대로 |
+| `source/src/index.css` | `.hub-partners*` 스타일 — 타일과 같은 뮤트 파스텔(`hub-blue`·`hub-amber`·`hub-indigo`) 재사용, 390px 2단 / 720px 이상 3열 |
+| `index.html` · `assets/index-BkAfv416.js` · `assets/index-BUTLeaN4.css` | 위 변경이 반영된 새 빌드. 참조하지 않는 중간 빌드 산출물은 커밋에서 제외 |
+
+- 홈 카드에는 **가격·상품명 대신 짧은 설명만** 넣었습니다(가격이 바뀌면 홈에 틀린 값이 남으므로). 정확한 상품·가격·환불 규정은 카드를 눌러 이동한 제휴사 페이지에서 확인됩니다.
+- `출국 준비` 탭 하단의 기존 `PartnersSection`(3종 목록 + `partner.note`)은 그대로 둡니다.
+
+### 제휴 링크 3종 실제 접속 확인 (2026-12-08 16:5x KST)
+
+| 링크 | 리다이렉트 · 최종 | 상태 | 판매 |
+|---|---|---|---|
+| `https://3ha.in/r/974302` (eSIM) | `3hoursahead.theloungemembers.com/...product_info.html?sale_channel_product_uid=646&trid=159357_974302` | 200 | **더라운지 eSIM (3GB)** 9,900원(정가 13,300원) · 구매하기 노출 |
+| `https://3ha.in/r/974294` (라운지) | `...product_info.html?sale_channel_product_uid=644&trid=159357_974294` | 200 | **국내 공항 라운지 이용권** 35,000원(정가 60,000원) · 구매하기 노출 · T2 마티나 골드 불가 문구 유지 |
+| `https://3ha.in/r/974313` (직통열차) | `klook.com/ko/activity/1163-...arex-train-incheon/?aid=15500&aff_pid=159357_974313...` | 200(브라우저) / 403(curl, 클룩 봇 차단) | **AREX 인천국제공항 공항철도 바우처** ₩11,500(정가 ₩13,000) · '옵션 선택' 노출 |
+
+- 브라우저에서 홈 eSIM 카드를 실제 클릭 → 새 탭이 `product_info.html?sale_channel_product_uid=646&trid=159357_974302` 로 열림(추적 파라미터 유지).
+
+### 검증 (로컬 `python3 -m http.server` + Chromium 390×844 DPR2 · ko-KR 모바일)
+
+| 항목 | 결과 |
+|---|---|
+| 가로 넘침 | `scrollWidth 390 = clientWidth 390` · 뷰포트를 넘는 요소 0건 (ko/en) |
+| 페이지 예외 | 0건 |
+| 콘솔 오류 8건 | 전부 로컬 오리진(127.0.0.1)에서 공공데이터 프록시 CORS 거부 — 프록시는 `Origin: https://a74650905-ux.github.io` 만 `access-control-allow-origin` 을 주고 로컬 오리진에는 주지 않음(curl로 확인). 라이브 도메인에서는 발생하지 않는 로컬 전용 오류 |
+| 섹션 위치 | 타일 그리드 bottom 743 → 제휴 top 761(18px) → bottom 950 → 체크리스트 top 972(22px), 섹션 높이 **190px** |
+| 카드 | eSIM 354×54(전체 폭) · 라운지 173×54 · 직통열차 173×54 / EN 은 70px 로 라운지 제목 2줄에서도 좌우 높이 동일 |
+| 720px | 3열(216px×3) · 넘침 0 · '바로가기' 글자는 화살표만 남김 |
+| 출국 준비 탭 회귀 | `#partners` 제휴 3종·고지문·안내문 그대로, 넘침 0 |
+
+- 스크린샷: `downloads/airport-ga4/home-affiliate-390.png` (타일 마지막 줄~제휴~체크리스트) · `home-affiliate-full-390.png` (전체 스크롤) · `home-affiliate-390-context.png` · `home-affiliate-390-en.png` · `home-affiliate-720.png` · `check-tab-partners-390.png`
+- `policies/pre-deploy-qa-policy.md` 에 따라 **딸기(@gang51) 390px 사전 검수 전이라 push 하지 않았습니다.**
+
 ## v18 (2026-12-08 오후) — 방문 통계 GA4 도입 · 개인정보 안내 문구 정정 · **배포 완료**
 
 승희 님 지시로 방문 통계(GA4)를 붙이고, 그에 맞춰 "개인정보를 수집하지 않습니다"라는 푸터 문구를 사실에 맞게 고쳤습니다. 화면 구조·데이터 호출·제휴 링크·SEO 메타는 그대로입니다.
