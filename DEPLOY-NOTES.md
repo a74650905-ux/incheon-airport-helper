@@ -1,5 +1,45 @@
 # 배포 기록 — ✈️ 인천공항 출국 도우미
 
+## v20 (2026-12-08 저녁) — 제휴 타일에 아고다·트립닷컴 추가 · **로컬 커밋(5434c77), 배포 보류**
+
+승희 님 확정안(`1️⃣ 아고다·트립닷컴 둘 다 세시간전 링크로 먼저 붙여서 검은망고 보내고, 승인 후 트립닷컴만 직접 링크로 갈아끼우기`)에 따라, 세시간전 스튜디오(`https://3hoursahead.com/ko/studio`, AID `159357`)에서 **상시 링크 2종을 새로 발급**해 홈과 `출국 준비` 탭에 붙였습니다. 기존 발급분에는 아고다 11/17 오사카 난바 특정 호텔 링크만 있어 범용 링크가 없었습니다.
+
+### 새 제휴 링크 (2026-12-08 발급)
+
+| 상품 | 단축 링크 | 리다이렉트 최종 | 트래킹 | 수익률(Rookie) |
+|---|---|---|---|---|
+| 아고다 (한국어 메인) | `https://3ha.in/r/1036583` | `https://www.agoda.com/ko-kr/?cid=1917980&tag=159357_1036583&pcs=1&pslc=1` | 1일 (PC·모바일웹·앱) | 호텔 3.5% → **12/31까지 4.2%** 상향 |
+| 트립닷컴 (한국어 메인) | `https://3ha.in/r/1036591` | `https://kr.trip.com/?Allianceid=4869586&SID=79540042&trip_sub1=159357_1036591` | PC·모바일웹 30일 / 앱 7일 | 호텔 3.5% · 항공 1.05% · 투어 2.8% |
+
+- 아고다: 숙소 외 상품(항공·패키지·액티비티·렌터카)은 판매수익 미인정, 쿠폰 적용 건은 1.75%. 링크 자체 만료일은 없고(상시), 커미션 상향 프로모션만 2026-12-31 23:59 종료.
+- 트립닷컴: 트립코인·쿠폰 사용액 제외 금액 기준, 중국 내 항공권·크루즈·프라이빗 투어 제외. 현재 커미션 상향 프로모션 없음(항공/렌터카/일본 입장권 할인 쿠폰 프로모션만 ~12/31).
+- 기존 3종(`974302` eSIM · `974294` 라운지 · `974313` 직통열차)은 그대로.
+
+### 바꾼 것
+
+| 파일 | 내용 |
+|---|---|
+| `source/src/components/PartnersSection.tsx` | `PARTNER_URLS`·`PARTNER_KEYS`·`PARTNER_ICONS`·`ORDER` 에 `agoda`·`trip` 추가(5종, 목록 순서 숙소→항공→라운지→직통열차→eSIM). `HomePartners` 는 eSIM 전폭 → 라운지·직통열차 2단 → 아고다·트립닷컴 2단 |
+| `source/src/components/Icons.tsx` | 숙소용 `BedIcon` 추가(트립닷컴은 기존 `PlaneIcon`) |
+| `source/src/i18n.tsx` | `partner.agoda`·`agodaDesc`·`trip`·`tripDesc`·`agodaHomeDesc`·`tripHomeDesc` 추가, `partner.title`·`dash.partners` 문구 갱신. EN 아고다 제목은 카드 폭에서 단어가 쪼개져(`Ago/da`) `Agoda` 로 줄임 |
+| `source/src/index.css` | 제휴 전용 뮤트 파스텔 `hub-teal`(아고다)·`hub-sky`(트립닷컴) 추가 |
+| `index.html` · `assets/index-x5rD0oaN.js` · `assets/index-BNhllSpi.css` | 위 변경이 반영된 새 빌드(중간 빌드 산출물은 커밋에서 제외) |
+
+### 검증 (로컬 `python3 -m http.server` + Chromium 390×844 DPR2 · ko-KR 모바일)
+
+| 항목 | 결과 |
+|---|---|
+| 홈 카드 5장 | eSIM 354×54 전폭 · 라운지/직통열차/아고다/트립닷컴 173×54 2단, 섹션 높이 190→**252px** |
+| 가로 넘침 | `scrollWidth 390 = clientWidth 390`, 뷰포트를 넘는 요소 0건 (ko/en, 출국 준비 탭 포함) |
+| 페이지 예외 | 0건 (콘솔 오류는 로컬 오리진 CORS 거부만) |
+| 출국 준비 `#partners` | 5장(62px 행) · 제목 '숙소 · 항공 · 라운지 · 직통열차 · eSIM' · 고지문·안내문 유지 |
+| 실제 클릭 | 5장 모두 새 탭으로 열리고 추적 파라미터 유지 — eSIM `product_info.html?…trid=159357_974302` · 라운지 `…644` · 직통열차 `klook.com/ko/activity/1163-…aff_pid=159357_974313` · 아고다 `agoda.com/ko-kr/?cid=1917980&tag=159357_1036583` · 트립닷컴 `kr.trip.com/?Allianceid=4869586&SID=79540042&trip_sub1=159357_1036591` |
+| 720px 이상 | 3열(276~322px) · 넘침 0 |
+| 타입 검사 | `tsc --noEmit` 통과 · 번들에 인증키 없음 |
+
+- 스크린샷: `downloads/airport-ga4/home-affiliate-5items-390.png` · `home-affiliate-5items-full-390.png` · `home-affiliate-5items-390-en.png` · `check-tab-partners-5items-390.png`
+- `policies/pre-deploy-qa-policy.md` 에 따라 **딸기(@gang51) 390px 사전 검수 전이라 푸시하지 않았습니다**. PASS 후 `main` 푸시 → GitHub Pages 반영 → 라이브에서 링크 5종 재확인.
+
 ## v19 (2026-12-08 오후) — 홈 상단 6개 타일 아래 '미리 예약해 두면 편해요' 제휴 타일 · **배포 완료(94725f1)**
 
 승희 님 지시("체크리스트 바로 밑에 제휴 링크")가 이어서 **"체크리스트 위쪽, 상단 6개 메뉴 타일 바로 아래"**로 확정되고 "링크 살아 있는지도 확인"이 추가된 건입니다. 제휴 클릭이 목적이라 체크리스트보다 먼저 보이게 올렸습니다.
