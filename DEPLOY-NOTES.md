@@ -1,5 +1,43 @@
 # 배포 기록 — ✈️ 인천공항 출국 도우미
 
+## v18 (2026-12-08 오후) — 방문 통계 GA4 도입 · 개인정보 안내 문구 정정 · **배포 완료**
+
+승희 님 지시로 방문 통계(GA4)를 붙이고, 그에 맞춰 "개인정보를 수집하지 않습니다"라는 푸터 문구를 사실에 맞게 고쳤습니다. 화면 구조·데이터 호출·제휴 링크·SEO 메타는 그대로입니다.
+
+### 바꾼 것
+
+| 파일 | 내용 |
+|---|---|
+| `source/index.html` · `index.html` | `<head>`에 GA4 측정 태그 `G-14RZ1D515N` 추가 (`gtag.js` async + `dataLayer`/`gtag('config')` 인라인) |
+| `source/src/i18n.tsx` | `footer.privacy` — `개인정보를 수집하지 않습니다 · 출국 준비 체크리스트는 이 브라우저에만 저장됩니다.` → `로그인·개인정보 입력 없음 · 방문 통계 GA4 사용 · 체크리스트 기기 저장` (EN 동일 취지) |
+| `index.html` | FAQ 구조화 데이터(JSON-LD)와 화면 FAQ 답변의 개인정보 문구를 GA4 사실에 맞춰 수정 |
+| `assets/index-BVos8OqQ.js` | 위 문구가 반영된 새 번들 |
+
+### 검증 (2026-12-08 14:1x KST · 라이브 https://a74650905-ux.github.io/incheon-airport-helper/ · Chromium 390×844 DPR2 · ko-KR 모바일 UA)
+
+| 항목 | 결과 |
+|---|---|
+| 콘솔 메시지 · 페이지 예외 · 실패 요청 | 0 / 0 / 0 |
+| 라이브 응답 4xx·5xx | 0건 |
+| `gtag/js?id=G-14RZ1D515N` | **200** · `dataLayer` 5개 · `typeof gtag === "function"` |
+| `/g/collect` | **204** ×2 (page_view · engagement, `sr=390x844`) |
+| 하단 푸터 | 문구 그대로 1줄 렌더(rect 1개 · 높이 17.84px = line-height 1줄 · 폭 354px, 넘침 없음) |
+| 가로 넘침 | `scrollWidth 390 = clientWidth 390` · 넘치는 요소 0건 |
+| 번들 참조 | `./assets/index-BVos8OqQ.js` · `index-D7GqQ-22.css` |
+
+- 스크린샷: `downloads/airport-ga4/live-ga4-390.png` (홈) · `live-ga4-390-bottom.png` (푸터 보이는 하단) · `live-ga4-390-footer.png` (푸터 문구) · `live-ga4-390-full.png` (전체)
+- 딸기(`@gang51`) 390px 사전 검수 **PASS** 후 배포했습니다.
+
+### 배포 (2026-12-08 14:1x KST)
+
+| 항목 | 결과 |
+|---|---|
+| push | `f1ad93a..f9fe824  main -> main` (커밋 3건 `bc7b402`·`2f30b2c`·`f9fe824`) |
+| GitHub Pages 빌드 | `status: built` · commit `f9fe824` · 2026-12-08T05:16:06Z 시작 18.2초 |
+| 라이브 `index.html` | 200 · 19,060 B · `G-14RZ1D515N` 2회 · `assets/index-BVos8OqQ.js` 참조 |
+| `assets/index-BVos8OqQ.js` | 200 · 282,726 B (로컬과 동일) |
+| `assets/index-D7GqQ-22.css` | 200 · 60,751 B (로컬과 동일) |
+
 ## v17 (2026-12-08 새벽) — 홈 6타일·탭 색감 뮤트 톤다운 · **배포 완료**
 
 승희 님 지시("알록달록은 나쁜지 않은데, 톤이 너무 원색이야")에 따라 **메뉴별 6색 구분은 유지하면서 채도만 낮췄습니다.** 화면 구조·문구·데이터 호출·제휴 링크·SEO(`index.html`·`i18n.tsx`)는 그대로입니다.
