@@ -4022,6 +4022,23 @@ a.partner-card:hover {
   --hub-hover: #d8b9b4;
   --hub-bg: linear-gradient(160deg, #ffffff 0%, #faf4f3 100%);
 }
+/* 제휴 타일 전용 — 숙소(아고다)·항공(트립닷컴)은 6개 메뉴 타일과 겹치지 않게 톤만 살짝 달리합니다. */
+.hub-teal {
+  --hub-ink: #386a66;
+  --hub-tint: #d6e9e6;
+  --hub-icon-line: #bed8d4;
+  --hub-border: #cfe3e0;
+  --hub-hover: #a5c9c4;
+  --hub-bg: linear-gradient(160deg, #ffffff 0%, #eff8f6 100%);
+}
+.hub-sky {
+  --hub-ink: #3a6289;
+  --hub-tint: #d9e7f5;
+  --hub-icon-line: #c2d7ea;
+  --hub-border: #d0e1f0;
+  --hub-hover: #a4c1da;
+  --hub-bg: linear-gradient(160deg, #ffffff 0%, #eff7fd 100%);
+}
 
 .hub-hint {
   margin-top: 14px;
