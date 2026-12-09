@@ -1,5 +1,34 @@
 # 배포 기록 — ✈️ 인천공항 출국 도우미
 
+## v21 (2026-12-09 저녁) — 푸터에 Korea Travel Hub 링크 추가 · **배포 완료(9134bef)**
+
+`https://korea-travel-hub.pages.dev/`(외국인용 영문 한국 여행 가이드 — eSIM·입국·서울)가 Cloudflare Pages에 라이브되면서, 이 앱과 `kdrama-korean-audio` 두 곳에서 상호 연결했습니다.
+
+### 바꾼 것
+
+| 파일 | 내용 |
+|---|---|
+| `source/src/components/SiteFooter.tsx` | 모든 탭 하단 푸터 맨 위에 `footer-travel` 링크 추가(`target="_blank"`·`rel="noopener noreferrer"`) — 제목 'Korea Travel Hub' + 한 줄 설명 + 외부 링크 아이콘 |
+| `source/src/i18n.tsx` | `footer.travelDesc` 한/영 문구 추가(ko: 외국인 친구에게 보내는 영문 가이드 · eSIM·인천공항·서울 / en: First-Korea-trip guide · eSIM, airport, Seoul) |
+| `source/src/index.css` | `.footer-travel` 스타일 — 11.5px 2줄, 1px 연한 테두리, 흰 배경(카드 박스 없이 한 줄 행) |
+| `index.html` · `assets/index-DoGsjagc.js` · `assets/index-3F1lRroZ.css` | vite 빌드 산출물 |
+
+- 빌드 전 소스와 배포본이 같은지 먼저 확인했습니다: 수정 없이 빌드한 산출물이 v20 배포본과 **같은 해시**(`index-x5rD0oaN.js`·`index-BNhllSpi.css`)로 재현됨.
+- 로컬 커밋(`Pickle`) → 딸기 390px 사전 검수 PASS → 푸시(9134bef) 순서로 진행했습니다.
+
+### 검증 (라이브 `https://a74650905-ux.github.io/incheon-airport-helper/` · Chromium 390×844 DPR2)
+
+| 항목 | 결과 |
+|---|---|
+| Pages 빌드 | 9134bef · status `built`(11:35:55Z) · `last-modified` 일치 · CDN `age: 0` |
+| 링크 렌더 | ko·en 모두 `https://korea-travel-hub.pages.dev/` · 폭 354px · 높이 55px · 우측 372px |
+| 가로 넘침 | `scrollWidth 390 = clientWidth 390`, 뷰포트를 넘는 요소 0건(ko/en, `출국 준비` 탭 포함) |
+| 콘솔·예외 | **0건**(라이브) |
+| 실제 클릭 | 새 탭으로 `https://korea-travel-hub.pages.dev/#/hub` 열림(제목 'Korea Travel Hub — eSIM, Incheon Airport guide, tours & stays') |
+
+- 스크린샷: `work/shots/live-air-ko-footer.png` · `live-air-en-footer.png` · `live-air-checktab.png` · 수정 전 `before-airport-full.png`
+- 같은 작업으로 `kdrama-korean-audio` 1·2·3권·errata에도 배너/푸터 링크를 넣었습니다(커밋 `55355e3`).
+
 ## v20 (2026-12-08 저녁) — 제휴 타일에 아고다·트립닷컴 추가 · **배포 완료(e727a29)**
 
 승희 님 확정안(`1️⃣ 아고다·트립닷컴 둘 다 세시간전 링크로 먼저 붙여서 검은망고 보내고, 승인 후 트립닷컴만 직접 링크로 갈아끼우기`)에 따라, 세시간전 스튜디오(`https://3hoursahead.com/ko/studio`, AID `159357`)에서 **상시 링크 2종을 새로 발급**해 홈과 `출국 준비` 탭에 붙였습니다. 기존 발급분에는 아고다 11/17 오사카 난바 특정 호텔 링크만 있어 범용 링크가 없었습니다.
