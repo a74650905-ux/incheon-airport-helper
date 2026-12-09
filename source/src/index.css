@@ -2381,6 +2381,42 @@ a.partner-card:hover {
   font-weight: 600;
 }
 
+/* 푸터 맨 위 한 줄 — 한국을 찾는 외국인 여행자용 영문 가이드(Korea Travel Hub) */
+.footer-travel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.footer-travel-text {
+  display: block;
+  min-width: 0;
+}
+.footer-travel strong {
+  display: block;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.footer-travel-text > span {
+  display: block;
+}
+.footer-travel svg {
+  flex: none;
+  color: var(--muted);
+}
+.footer-travel:hover {
+  border-color: #c9d3e2;
+}
+
 .alert {
   display: flex;
   gap: 8px;

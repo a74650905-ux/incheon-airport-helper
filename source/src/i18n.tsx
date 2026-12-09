@@ -498,6 +498,7 @@ const STRINGS: Record<string, Pair> = {
   'partner.pending': ['준비 중', 'Coming soon'],
   'partner.note': ['예약·결제 조건 및 환불 규정은 이동한 제휴사 페이지에서 확인해 주세요.', 'Check booking and refund terms on the partner page.'],
   'footer.source': ['자료 출처: 인천국제공항공사 (공공데이터포털 data.go.kr · 이용허락범위 제한 없음)', 'Source: Incheon International Airport Corporation (data.go.kr open data, no usage restrictions)'],
+  'footer.travelDesc': ['외국인 친구에게 보내는 영문 가이드 · eSIM·인천공항·서울', 'First-Korea-trip guide · eSIM, airport, Seoul'],
   'footer.body': ['버스·철도·주차 정보와 여객터미널 시설정보를 인천국제공항공사 공공데이터로 받아 표시합니다. 버스·철도·주차는 통신 장애나 일시적 제공 중단 때 예시 값으로 대체되고, 시설정보는 불러오지 못하면 안내와 새로고침만 표시합니다. 실제 이용 전 인천공항 공식 안내를 확인해 주세요.', 'Bus, rail, parking and terminal facility data come from Incheon Airport’s open data. Bus, rail and parking fall back to sample values during outages; facility data shows a notice and refresh instead. Please confirm details with the airport’s official guidance before you travel.'],
   'footer.weather': ['예보는 도시 현지 시각 기준이며, 실제 날씨와 다를 수 있습니다.', 'Forecasts follow each city’s local time and may differ from actual conditions.'],
   'footer.privacy': ['로그인·개인정보 입력 없음 · 방문 통계 GA4 사용 · 체크리스트 기기 저장', 'No sign-up or personal data · GA4 analytics only · Checklist saved locally'],
